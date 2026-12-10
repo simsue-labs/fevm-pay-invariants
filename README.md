@@ -27,6 +27,12 @@ Scope, coverage and the disclosure log are mapped to the RFP in
 | INV-7 | For every settlement, `gross == netPayee + operatorCommission + networkFee` | Value must be fully apportioned; rounding must not create or destroy tokens. |
 | INV-8 | Total supply is conserved across the tracked holders | Deposits are internal credits; no path may mint. |
 
+FEVM epoch properties (`test/invariant/FevmEpochEdges.t.sol`) pin the other direction — that the
+accounting does not assume EVM-sized block heights: `createRail` records the current epoch as
+`settledUpTo` at any height up to the int64 ceiling, settlement is exact (`gross == rate * elapsed`)
+over gaps from one epoch to one billion, and the single multiplication that can overflow
+(`lockupRate * elapsed`) reverts instead of wrapping.
+
 Stateless properties (`test/invariant/PaymentsProperties.t.sol`) cover the individual edges:
 withdrawals cannot touch locked funds, settlement cannot target a future epoch, an operator
 cannot push a rate past the payer's allowance, a one-time payment cannot exceed the rail's
@@ -65,7 +71,7 @@ Requires [Foundry](https://getfoundry.sh) (`forge`, solc 0.8.30 auto-installed) 
 
 ```bash
 ./setup.sh                 # clone filecoin-pay at the pinned commit, copy src/ and lib/
-forge test                 # invariants (64 runs / 60 depth) + properties
+forge test                 # invariants (64 runs / 60 depth) + properties + epoch properties
 ```
 
 For a deeper campaign:
