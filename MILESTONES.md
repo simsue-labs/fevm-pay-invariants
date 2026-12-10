@@ -1,0 +1,65 @@
+# Milestones, criterion by criterion
+
+The application promises three milestones. This file states, for each acceptance
+criterion, what exists today, where to check it, and what is honestly not done
+yet. The point is not modesty: a reviewer who finds an unmet criterion described
+here can trust the ones marked met, and a criterion met only in part says which
+part.
+
+Status as of 2026-12-11. Everything marked `met` reproduces from a clean
+checkout; the commands are in the evidence column. Counts in this file are the
+ones `evidence/campaign.md` carries, which CI regenerates and diffs.
+
+## M1 — Filecoin Pay harness completed and published (due 2027-01-16, $8,000)
+
+| criterion | status | evidence / command |
+| --- | --- | --- |
+| at least **14 invariants** green in CI at a pinned upstream commit | **partial: 9** | `forge test --match-contract PaymentsInvariantsTest` → 9 predicates, all pass; the deep profile runs 300 × 150 = 45,000 calls with 0 reverts (`evidence/campaign.md`). The gap to 14 is the grant's work: the five missing ones are the milestone's own bullets, listed below. |
+| at least **10 stateless properties** green in CI | **partial: 6** | `forge test --match-contract PaymentsPropertiesTest` → 6 properties, 256 fuzz runs each. |
+| operator allowance accounting (downgrade, one-time payments, the decrease clamp) | **partial** | `invariant_operatorUsageWithinAllowance` and `testFuzz_operatorCannotExceedRateAllowance` cover usage against the current allowance; a *downgrade* mid-sequence and the decrease-branch clamp have no dedicated property yet. |
+| rate-change queue segments | **not started** | the handler can call `modifyRailPayment`, and INV-9 compares the split it produces, but there is no invariant over multi-segment settlement or segment boundaries. |
+| validated rails in every validator mode | **partial** | `EscapeHatch.t.sol` drives a validator that reverts on every settle (`BreakingValidator`); standard, reduce-amount, reduce-duration and custom-return modes are not exercised. |
+| termination with a lagging lockup, and finalization | **met for the escape hatch, partial otherwise** | `EscapeHatch.t.sol` (5 properties: caller, live rail, end-epoch boundary, full payment through a broken validator, no replay) and INV-6 (`a finalized rail is empty`). The `endEpoch` derivation when the payer's lockup lags is the subject of finding **F-2** and has no property yet. |
+| a Calibration-fork mode | **not started** | — |
+| Echidna and Medusa entry points | **not started** | Foundry only. |
+| every finding reproduced by a minimized test and reported privately | **met** | F-1 and F-2 in `docs/REVIEW.md` §Disclosure: reproduced at the pinned commit *and* upstream `main`, emailed to `security@fil.org` with `contact@filoz.org` copied, reproductions withheld from the public repository on purpose. |
+| a public changelog listing each property and the code path it covers | **partial** | `INVARIANTS.md` documents each invariant with the code path that could violate it (INV-1 … INV-9), but it is not a changelog: it does not say when each was added. |
+
+## M2 — USDFC invariant suite (due 2027-02-16, $8,000)
+
+| criterion | status | evidence / command |
+| --- | --- | --- |
+| at least 10 invariants at a pinned USDFC commit | **not started** | this milestone is the grant's work |
+| a per-run reachability report showing every invariant exercised | **not started** | the Foundry handler prints per-action coverage counters, which is the shape the report would take (`afterInvariant()`); it is not a report yet |
+| each divergence fixed upstream or documented with a reproduction | **not started** | the disclosure process for F-1/F-2 is the pattern it would follow |
+| a disclosure log entry for every finding, with maintainer acknowledgement before publication | **partial** | F-1 and F-2 have the private report; acknowledgement is pending, which is why they stay undisclosed |
+
+## M3 — Solstice SWA/SRA invariants, FEVM edge cases, consolidated report (due 2027-03-16, $8,000)
+
+| criterion | status | evidence / command |
+| --- | --- | --- |
+| at least 8 Solstice SWA/SRA invariants | **not started** | — |
+| every FEVM checklist item covered by a test or a written reason | **partial: 4 of 4 checklist items have a test, none is complete** | `FevmEpochEdges.t.sol` (4 properties): `block.number` used as an epoch, epoch near `int64` max, settlement across a large gap, `settleRail` refusing a future epoch. Native FIL through `FVMPay`, the fee auction's `block.timestamp` behaviour and precompile/actor-call failure modes are not covered. |
+| consolidated report with severity table, reproductions and disclosure log | **partial** | `docs/REVIEW.md` has the severity table (F-1, F-2) and the disclosure log; the reproductions are held privately, which the report says |
+| a recorded 10-minute walkthrough | **not started** | — |
+
+## What this table changes about the work
+
+1. **The honest headline for a reviewer is "9 of 14 invariants, 6 of 10 properties".**
+   Writing it down costs nothing now and costs a lot later: a reviewer who counts
+   and finds 9 after reading "14" discounts everything else in the repository.
+2. **Three of the five missing invariants are already modelled in the handler**
+   (allowance downgrade, rate-change segments, lagging-lockup termination); what
+   they lack is a predicate over the contract's state, not a new driver.
+3. **The two findings are the strongest thing here and they are not in the
+   repository by design.** A grant reviewer should weigh them as delivered work
+   with a private destination, which is what `docs/REVIEW.md` says and this table
+   repeats so the two files cannot drift.
+
+## Reproduce
+
+```bash
+bash setup.sh && forge test          # 20 tests: 9 invariants + 6 + 4 + 4 properties
+python3 scripts/campaign.py --check  # evidence/campaign.md is what this checkout produces
+python3 scripts/check_docs.py        # every file and test cited in the docs exists
+```
