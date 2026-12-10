@@ -21,7 +21,7 @@ the artefact and the promise without reading the whole suite.
 * 8 invariants, 300 runs × 150 depth = **45,000 calls**, zero undetected
   reverts (`evidence/campaign-2026-12-11.txt`).
 * 6 stateless properties at 256 fuzz runs each.
-* A clean checkout reproduces both with `./setup.sh && forge test`.
+* A clean checkout reproduces both with `bash setup.sh && forge test`.
 
 ## Disclosure
 
@@ -54,6 +54,6 @@ in this public repository; it is available to the maintainers on request.
 ## Reproduce
 
 ```bash
-./setup.sh          # fetches FilOzone/filecoin-pay at 04ded6a
+bash setup.sh       # fetches FilOzone/filecoin-pay at 04ded6a
 forge test          # 8 invariants + 6 properties
 ```
