@@ -170,4 +170,5 @@ mutation check catches both (6 caught, 1 equivalent overall).
 - **`rateUsage == Σ live rail rates`** — not asserted as a hard invariant because the
   decrease branch clamps rather than subtracts; documented separately.
 - **`endEpoch >= settledUpTo`** — false at termination when the payer's lockup lags, see
-  INV-5.
+  INV-5 and `TerminationLag.t.sol`, which pins the derivation and the zero-length window it
+  can produce.

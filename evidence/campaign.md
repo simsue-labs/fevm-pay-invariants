@@ -24,7 +24,7 @@ diff. The upstream Filecoin Pay sources are pinned at `04ded6af6c15c4b5d98545f39
 ## Stateless properties and the whole suite
 
 * `PaymentsPropertiesTest`: **15** properties, 0 failing.
-* whole suite (`forge test`): **29** tests, 0 failing (an invariant contract counts as one test entry and reports its predicates separately).
+* whole suite (`forge test`): **34** tests, 0 failing (an invariant contract counts as one test entry and reports its predicates separately).
 
 By contract:
 
@@ -35,6 +35,7 @@ By contract:
 | `PaymentsInvariantsTest` | 1 |
 | `PaymentsPropertiesTest` | 15 |
 | `SettlementTimingTest` | 4 |
+| `TerminationLagTest` | 5 |
 
 Every test in the suite:
 
@@ -47,11 +48,15 @@ Every test in the suite:
 * `testFuzz_aValidatorThatReducesTheAmountSettlesLess(uint256,uint256,uint256`
 * `testFuzz_aValidatorThatReducesTheDurationStopsEarlier(uint256,uint256,uint256`
 * `testFuzz_anEpochIsSettledOnce(uint256,uint256`
+* `testFuzz_behindPayerCannotChangePeriodOrRate(uint256,uint256,uint256,uint256`
 * `testFuzz_commissionAboveMaximumIsRefused(uint256`
 * `testFuzz_commissionIsCapped(uint256`
 * `testFuzz_createRailStampsCurrentEpoch(uint256`
 * `testFuzz_depositWithdrawRoundTripLeavesNothing(uint256`
+* `testFuzz_emptyWindowRailPaysNothing(uint256,uint256,uint256,uint256`
+* `testFuzz_endEpochIsLaggingLockupPlusPeriod(uint256,uint256,uint256`
 * `testFuzz_epochNearInt64MaxIsOrdinary(uint256,uint256`
+* `testFuzz_laggingTerminationKeepsBooksBalanced(uint256,uint256,uint256,uint256`
 * `testFuzz_lockupMultiplicationOverflowReverts(uint256`
 * `testFuzz_lockupStaysBackedAcrossReplays(uint256,uint256`
 * `testFuzz_oneTimePaymentBoundedByFixedLockup(uint256,uint256`
@@ -62,6 +67,7 @@ Every test in the suite:
 * `testFuzz_settlementNeverRewinds(uint256,uint256,uint256`
 * `testFuzz_settlementSplit(uint256,uint256,uint256`
 * `testFuzz_terminatedRailAccruesNothingPastItsEnd(uint256,uint256,uint256`
+* `testFuzz_terminatedRailPaysInsideItsWindow(uint256,uint256,uint256,uint256`
 * `testFuzz_terminatingTwiceIsRefused(uint256,uint256`
 * `testFuzz_theEscapeHatchCannotBeReplayed(uint256,uint256`
 * `testFuzz_theEscapeHatchPaysInFullThroughABrokenValidator(uint256,uint256`

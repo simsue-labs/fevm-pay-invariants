@@ -370,6 +370,13 @@ contract PaymentsHandler is Test {
             if (afterRail.endEpoch == 0) _fail("termination did not set endEpoch");
             terminationsOk++;
             if (before.endEpoch != 0 && afterRail.endEpoch != before.endEpoch) _fail("endEpoch mutated after termination");
+            // The end epoch comes from the payer's settled lockup, which can sit behind the rail's
+            // own settledUpTo. That leaves a zero-length window, and it is only ever harmless on a
+            // rail with no lockup period: such a rail accrues nothing, while a rail with a period
+            // can only end at or after its settledUpTo (settlement is capped by that lockup).
+            if (afterRail.endEpoch < afterRail.settledUpTo && afterRail.lockupPeriod != 0) {
+                _fail("a rail with a lockup period ended before its settledUpTo");
+            }
             ghost[railId].endEpochAtTermination = afterRail.endEpoch;
             ghost[railId].settledUpToAtTermination = afterRail.settledUpTo;
         }
