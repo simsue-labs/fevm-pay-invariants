@@ -45,6 +45,21 @@ The stateful handler drives the public API only: `deposit`, `withdraw`,
 `vm.roll` advancing epochs. Reverting calls are caught and counted so sequences keep
 exploring reachable states.
 
+## Mutation check
+
+A suite that cannot fail proves nothing. `bash scripts/mutation_check.sh` applies one mutant at a
+time to the pinned contract and requires the matching suite to catch it; the source is restored
+after every run, including on interruption.
+
+| mutant | what it breaks | caught by |
+|---|---|---|
+| `fee-not-deducted` | net becomes gross − commission | `PaymentsPropertiesTest` (P-6) |
+| `rail-stamps-epoch-zero` | `settledUpTo` is stamped at epoch 0 | `FevmEpochEdgesTest` (E-1) |
+| `fee-not-credited` | `balanceOf(payments)` drifts above the ledger sum | `PaymentsInvariantsTest` (INV-1) |
+| `withdraw-ignores-lockup` | declared equivalent — the post-call lockup check still rejects the withdrawal | expected to survive, reason recorded |
+
+Last run 2026-12-11: 3 caught, 1 equivalent, exit 0.
+
 ## Results (2026-12-11, local)
 
 ```

@@ -18,3 +18,15 @@ jobs:
         run: bash setup.sh && forge test
       - name: deep invariant profile (shorter depth for CI)
         run: forge test --match-contract PaymentsInvariantsTest
+
+  mutation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: fetch the pinned upstream
+        run: bash setup.sh
+      - name: every non-equivalent mutant must be caught
+        run: bash scripts/mutation_check.sh

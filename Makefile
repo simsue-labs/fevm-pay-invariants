@@ -1,4 +1,4 @@
-.PHONY: setup test deep properties clean
+.PHONY: setup test deep properties mutate clean
 
 setup:
 	./setup.sh
@@ -11,6 +11,9 @@ deep: setup
 
 properties: setup
 	forge test --match-contract PaymentsPropertiesTest
+
+mutate: setup
+	bash scripts/mutation_check.sh
 
 clean:
 	rm -rf out cache src lib .vendor

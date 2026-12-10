@@ -13,8 +13,17 @@ if [ ! -f "$VENDOR/src/FilecoinPayV1.sol" ]; then
   git -C "$VENDOR" remote add origin https://github.com/FilOzone/filecoin-pay.git
   git -C "$VENDOR" fetch -q --depth 1 origin "$PIN"
   git -C "$VENDOR" checkout -q FETCH_HEAD
-  git -C "$VENDOR" submodule update --init --recursive --depth 1 -q
+  # Recursive fetch can stop on a test-only submodule of OpenZeppelin; fetch each
+  # top-level library on its own so a 403 on one does not leave prb-math empty.
+  git -C "$VENDOR" submodule update --init --recursive --depth 1 -q || true
+  for m in $(grep 'path = ' "$VENDOR/.gitmodules" | sed 's/^[[:space:]]*path = //'); do
+    git -C "$VENDOR" submodule update --init --depth 1 -q "$m" || true
+  done
 fi
+
+for need in lib/forge-std/src lib/openzeppelin-contracts/contracts lib/prb-math/src; do
+  [ -d "$VENDOR/$need" ] || { echo "missing $need after submodule fetch; run: git -C .vendor/filecoin-pay submodule update --init --depth 1" >&2; exit 1; }
+done
 
 rm -rf src lib upstream
 cp -R "$VENDOR/src" src

@@ -13,6 +13,7 @@ the artefact and the promise without reading the whole suite.
 | Coverage of Filecoin Pay v1 | **done**, pinned `04ded6a` | `setup.sh` |
 | FEVM-specific edge cases | **epoch semantics done**, other cases partial: `test/invariant/FevmEpochEdges.t.sol` pins the creation epoch, exact settlement over gaps up to 1e9 epochs, identical behaviour near the int64 ceiling, and a loud revert when epoch arithmetic would overflow; no precompile or actor-model case yet | `FevmEpochEdges.t.sol`, `PaymentsHandler.sol` |
 | Targets: Solstice and USDFC | **not yet** — the campaign is planned as milestone 2 | — |
+| A reviewer can break an invariant and watch a test fail | **done** — `bash scripts/mutation_check.sh`: 3 mutants caught, 1 documented equivalent | `scripts/mutants.py` |
 | Echidna / Medusa | **not yet** — Foundry invariant only | — |
 | Responsible disclosure of findings | **done** for two observations | §Disclosure |
 

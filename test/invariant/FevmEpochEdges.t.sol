@@ -58,9 +58,18 @@ contract FevmEpochEdgesTest is Test {
         vm.roll(INT64_MAX - epochOffset);
 
         _fund(1e24);
-        uint256 id = _openRail(1e12, 10, 1e18);
-
+        // Assert straight after createRail: modifyRailPayment re-stamps the cursor when the
+        // rate changes, so the creation stamp is only observable at creation time.
+        vm.prank(operator);
+        uint256 id = pay.createRail(IERC20(address(token)), payer, payee, address(0), 0, address(0));
         assertEq(pay.railOf(id).settledUpTo, block.number, "settledUpTo must be the creation epoch");
+
+        vm.prank(operator);
+        pay.modifyRailLockup(id, 10, 1e18);
+        vm.prank(operator);
+        pay.modifyRailPayment(id, 1e12, 0);
+
+        assertEq(pay.railOf(id).settledUpTo, block.number, "settledUpTo must still be the creation epoch");
 
         uint256 payeeBefore = pay.accountOf(IERC20(address(token)), payee).funds;
         vm.prank(operator);
