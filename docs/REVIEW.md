@@ -11,7 +11,7 @@ the artefact and the promise without reading the whole suite.
 | --- | --- | --- |
 | Invariant/property fuzzing with Foundry | **done** for FilecoinPayV1 | `test/invariant/PaymentsInvariants.t.sol`, `PaymentsProperties.t.sol` |
 | Coverage of Filecoin Pay v1 | **done**, pinned `04ded6a` | `setup.sh` |
-| FEVM-specific edge cases | **partial**: epoch/block assumptions are exercised through `vm.roll`; no precompile or actor-model case yet | `PaymentsHandler.sol` |
+| FEVM-specific edge cases | **epoch semantics done**, other cases partial: `test/invariant/FevmEpochEdges.t.sol` pins the creation epoch, exact settlement over gaps up to 1e9 epochs, identical behaviour near the int64 ceiling, and a loud revert when epoch arithmetic would overflow; no precompile or actor-model case yet | `FevmEpochEdges.t.sol`, `PaymentsHandler.sol` |
 | Targets: Solstice and USDFC | **not yet** — the campaign is planned as milestone 2 | — |
 | Echidna / Medusa | **not yet** — Foundry invariant only | — |
 | Responsible disclosure of findings | **done** for two observations | §Disclosure |
@@ -21,6 +21,7 @@ the artefact and the promise without reading the whole suite.
 * 8 invariants, 300 runs × 150 depth = **45,000 calls**, zero undetected
   reverts (`evidence/campaign-2026-12-11.txt`).
 * 6 stateless properties at 256 fuzz runs each.
+* 4 FEVM epoch properties at 256 fuzz runs each (`FevmEpochEdges.t.sol`).
 * A clean checkout reproduces both with `bash setup.sh && forge test`.
 
 ## Disclosure
