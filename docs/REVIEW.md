@@ -14,6 +14,7 @@ the artefact and the promise without reading the whole suite.
 | FEVM-specific edge cases | **epoch semantics done**, other cases partial: `test/invariant/FevmEpochEdges.t.sol` pins the creation epoch, exact settlement over gaps up to 1e9 epochs, identical behaviour near the int64 ceiling, and a loud revert when epoch arithmetic would overflow; no precompile or actor-model case yet | `FevmEpochEdges.t.sol`, `PaymentsHandler.sol` |
 | Targets: Solstice and USDFC | **not yet** — the campaign is planned as milestone 2 | — |
 | Echidna / Medusa | **not yet** — Foundry invariant only | — |
+| Settlement timing and the payer's escape hatch | **done** — the two paths a settlement crank and a stuck rail actually use | `SettlementTiming.t.sol`, `EscapeHatch.t.sol` |
 | Responsible disclosure of findings | **done** for two observations | §Disclosure |
 
 ## The campaign, as run
@@ -22,6 +23,13 @@ the artefact and the promise without reading the whole suite.
   reverts (`evidence/campaign-2026-12-11.txt`).
 * 6 stateless properties at 256 fuzz runs each.
 * 4 FEVM epoch properties at 256 fuzz runs each (`FevmEpochEdges.t.sol`).
+* 4 settlement-timing properties at 256 runs each (`SettlementTiming.t.sol`): an epoch
+  settles once, a replay pays zero, settlement never rewinds, and a terminated rail stops
+  at `endEpoch`.
+* 5 escape-hatch properties at 256 runs each (`EscapeHatch.t.sol`): only the payer, only a
+  terminated rail, only after `endEpoch`, paid in full through a validator that reverts, and
+  not replayable.
+* Mutation check: 6 mutants caught, 1 documented as equivalent (`scripts/mutants.py`).
 * A clean checkout reproduces both with `bash setup.sh && forge test`.
 
 ## Disclosure
