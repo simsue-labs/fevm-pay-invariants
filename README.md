@@ -1,5 +1,11 @@
 # Filecoin Pay — independent invariant & property test suite
 
+**One line:** an independent Foundry invariant and property suite for Filecoin Pay's settlement contract, pinned to an upstream commit and reproducible from a clean checkout.
+
+**60-second start** (Foundry + git): `bash setup.sh && forge test` → `20 tests pass`; the deep campaign is `make deep`. (`bash setup.sh`, not `./setup.sh`: the file arrives without its exec bit from the API upload.)
+
+**Read next:** [INVARIANTS.md](INVARIANTS.md) (each invariant, the mechanism it protects, and what it does not) · [evidence/campaign-2026-12-11.txt](evidence/campaign-2026-12-11.txt) · [scripts/mutants.py](scripts/mutants.py) (the bugs the suite is proven to catch).
+
 A standalone, reproducible fuzzing harness for the Filecoin Pay contracts, written to
 complement (not duplicate) the maintainers' unit tests. It targets **FilecoinPayV1**
 (`FilOzone/filecoin-pay`, pinned to commit [`04ded6a`](https://github.com/FilOzone/filecoin-pay/commit/04ded6af6c15c4b5d98545f393dc656004d4aede)),
@@ -77,7 +83,7 @@ The suite itself ships without the reproductions so that this repository can sta
 Requires [Foundry](https://getfoundry.sh) (`forge`, solc 0.8.30 auto-installed) and `git`.
 
 ```bash
-./setup.sh                 # clone filecoin-pay at the pinned commit, copy src/ and lib/
+bash setup.sh              # clone filecoin-pay at the pinned commit, copy src/ and lib/
 forge test                 # invariants (64 runs / 60 depth) + properties
 ```
 
