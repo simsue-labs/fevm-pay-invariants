@@ -1,0 +1,94 @@
+# INVARIANTS.md — what each property means, and where it could break
+
+The suite asserts properties of the *observable* contract state, not of individual
+functions. Each invariant below is paired with the code path that could violate it, so a
+failure points at a mechanism rather than at "something is wrong".
+
+Upstream reference: `SPEC.md` (accounts, rails, lockup, validators, operators), pinned at
+`04ded6a`.
+
+## INV-1 — Exact solvency
+
+```
+token.balanceOf(address(payments)) == Σ funds over every account
+```
+
+Every credit path in `FilecoinPayV1` is internal: `deposit` moves tokens in and credits
+`accounts[token][to].funds`; `withdraw` debits; settlements move value between accounts;
+network fees are credited to `accounts[token][address(this)]`. Therefore the contract's
+ERC-20 balance and the sum of internal balances must be **equal**, not merely ordered.
+
+Where it breaks: a `transferIn`/`transferOut` path that credits the requested amount while
+moving a different amount. `transferIn` measures the delta, which protects the fee-on-transfer
+case; the invariant pins that behaviour for the plain-token case and would catch a future
+optimisation that stops measuring.
+
+## INV-2 — Lockup never exceeds balance
+
+Guarded inside the contract (`performSettlementCheck`, `settleAccountLockup`,
+`_settleSegmentGross`), so this invariant mostly proves the guards are reachable and
+consistent under arbitrary sequences. It is the precondition for INV-1 to be meaningful:
+a lockup larger than the balance would have to be backed by nothing.
+
+## INV-3 — `lockupRate` equals the sum of live rail rates
+
+`lockupRate` is not derived on read; it is incrementally adjusted by
+`modifyRailPayment` (+new, −old), and reduced by `terminateRail`, and abandoned when a rail
+is finalized. A single missed adjustment leaves the account over- or under-locked forever,
+and — because `settleAccountLockup` consumes `lockupRate × elapsed` — it also changes how
+much of the payer's balance the protocol treats as committed.
+
+The invariant sums `paymentRate` over rails whose `from` matches and whose `endEpoch == 0`
+(live). Terminated rails are excluded on purpose: termination removes the rate from the
+account at the end of the grace period, so the sum must follow.
+
+## INV-4 — Operator usage stays inside the allowance
+
+`updateOperatorRateUsage` / `updateOperatorLockupUsage` enforce
+`usage + increase <= allowance` on every increase and reduce usage on decreases. The only
+way usage can legitimately exceed allowance is a payer lowering the allowance afterwards;
+the handler records that downgrade and the invariant is asserted only before it.
+
+The interesting direction is the *decrease* branch, where usage is clamped at zero rather
+than subtracting the excess. A clamp silently forgets an offset, so the paired question —
+"does usage still describe the rails that exist?" — is tracked separately in the disclosure
+report rather than asserted here as a hard invariant.
+
+## INV-5 — Settlement is monotone and bounded
+
+`settledUpTo` is the rail's watermark. It must never decrease; a decrease would allow the
+same epochs to be paid twice. For terminated rails the bound is
+`max(endEpoch, settledUpTo at termination)` rather than `endEpoch` alone, because
+`terminateRail` derives `endEpoch` from `lockupLastSettledAt + lockupPeriod`, and the
+watermark can already sit ahead of that when the payer's lockup lags. The relation between
+those two values is one of the disclosed observations, not asserted as an invariant.
+
+## INV-6 — A finalized rail is empty
+
+`_zeroOutRail` clears token, parties, operator, validator, rate, lockup, watermark and
+`endEpoch`, which is what makes `validateRailActive` ( `from == 0` ) reject later calls.
+The invariant proves no term survives finalization, in particular no residual `paymentRate`
+that INV-3 would otherwise have to count.
+
+## INV-7 — Settlement split is exact
+
+`calculateAndPayFees` takes a ceiling 0.5% network fee, then a commission in basis points of
+the post-fee amount, and leaves the remainder to the payee. INV-7 asserts
+`gross == net + commission + fee` on the ghost ledger built from the handler's calls, so a
+rounding change in any of the three terms fails the run instead of quietly shifting value.
+
+## INV-8 — Supply conservation
+
+Tokens only enter through `MockERC20.mint` in the handler and leave only through the tracked
+holders. If any path sends tokens to an address outside the tracked set (a hard-coded sink,
+a swap, a bridge), the equality breaks. This is the "no hidden sink" property.
+
+## Deliberate non-invariants
+
+- **`lockupCurrent == Σ (lockupFixed + paymentRate × lockupPeriod)`** — false by design:
+  `lockupCurrent` accrues with time through `settleAccountLockup` while the per-rail formula
+  describes the target lockup; they differ between settlements.
+- **`rateUsage == Σ live rail rates`** — not asserted as a hard invariant because the
+  decrease branch clamps rather than subtracts; documented separately.
+- **`endEpoch >= settledUpTo`** — false at termination when the payer's lockup lags, see
+  INV-5.
