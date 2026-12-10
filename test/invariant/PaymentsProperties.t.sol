@@ -6,6 +6,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {PaymentsHarness} from "./PaymentsHarness.sol";
 import {MockERC20} from "../../upstream/mocks/MockERC20.sol";
+import {MockValidator} from "../../upstream/mocks/MockValidator.sol";
 import {FilecoinPayV1} from "../../src/FilecoinPayV1.sol";
 
 /// @title Stateless property tests
@@ -223,5 +224,92 @@ contract PaymentsPropertiesTest is Test {
         assertEq(a.funds, 0, "funds must be zero after the round trip");
         assertEq(a.lockupCurrent, 0, "no lockup may be left behind");
         assertEq(token.balanceOf(payer), amount, "the payer must have its tokens back");
+    }
+
+    function _openValidatedRail(uint256 rate, address validator) internal returns (uint256 id) {
+        vm.prank(operator);
+        id = pay.createRail(IERC20(address(token)), payer, payee, validator, 0, address(0));
+        vm.prank(operator);
+        pay.modifyRailLockup(id, 5_000, 0);
+        vm.prank(operator);
+        pay.modifyRailPayment(id, rate, 0);
+    }
+
+    /// P-11: a validator that reduces the amount settles the reduced amount, and the
+    ///       split follows the reduced gross -- not the proposed one.
+    function testFuzz_aValidatorThatReducesTheAmountSettlesLess(uint256 rate, uint256 epochs, uint256 factor) public {
+        rate = bound(rate, 100, 1e12);
+        epochs = bound(epochs, 10, 200);
+        factor = bound(factor, 1, 99);
+        _fund(1e24);
+
+        MockValidator v = new MockValidator(MockValidator.ValidatorMode.REDUCE_AMOUNT);
+        v.configure(factor);
+        uint256 id = _openValidatedRail(rate, address(v));
+
+        vm.roll(block.number + epochs);
+        vm.prank(payer);
+        pay.deposit(IERC20(address(token)), payer, 0);
+
+        (uint256 gross, uint256 net, uint256 comm, uint256 fee,,) = pay.settleRail(id, block.number);
+        uint256 proposed = rate * epochs;
+        uint256 expected = (proposed * factor) / 100;
+        assertEq(gross, expected, "P-11: the reduced amount is what settles");
+        assertEq(gross, net + comm + fee, "P-11: the reduced gross still splits exactly");
+        assertEq(pay.accountOf(IERC20(address(token)), payee).funds, net, "P-11: payee gets the reduced net");
+    }
+
+    /// P-12: a validator that reduces the duration settles fewer epochs at the same rate.
+    function testFuzz_aValidatorThatReducesTheDurationStopsEarlier(uint256 rate, uint256 epochs, uint256 factor) public {
+        rate = bound(rate, 100, 1e12);
+        epochs = bound(epochs, 10, 200);
+        factor = bound(factor, 1, 99);
+        _fund(1e24);
+
+        MockValidator v = new MockValidator(MockValidator.ValidatorMode.REDUCE_DURATION);
+        v.configure(factor);
+        uint256 id = _openValidatedRail(rate, address(v));
+
+        uint256 from = block.number;
+        vm.roll(from + epochs);
+        vm.prank(payer);
+        pay.deposit(IERC20(address(token)), payer, 0);
+
+        uint256 reducedEpochs = (epochs * factor) / 100;
+        try pay.settleRail(id, block.number) returns (uint256 gross, uint256 n, uint256 c, uint256 f, uint256 settledUpTo, string memory note) {
+            assertGt(reducedEpochs, 0, "P-12: only a zero-length reduction may be refused");
+            assertLt(settledUpTo, block.number, "P-12: the validator cannot settle the full range");
+            assertApproxEqAbs(gross, rate * reducedEpochs, rate, "P-12: gross is the reduced duration");
+        } catch {
+            // A reduction to zero epochs cannot advance the settlement, and the
+            // contract refuses it rather than paying nothing while moving the clock.
+            assertEq(reducedEpochs, 0, "P-12: only a zero-length reduction may be refused");
+        }
+    }
+
+    /// P-13: a malicious validator cannot make the payer pay more than the proposed
+    ///       range. Either the settle is refused or it is clamped to the amount the
+    ///       rail actually accrued; doubling is never paid.
+    function testFuzz_aMaliciousValidatorCannotOverpay(uint256 rate, uint256 epochs) public {
+        rate = bound(rate, 100, 1e12);
+        epochs = bound(epochs, 10, 200);
+        _fund(1e24);
+
+        MockValidator v = new MockValidator(MockValidator.ValidatorMode.MALICIOUS);
+        uint256 id = _openValidatedRail(rate, address(v));
+
+        uint256 from = block.number;
+        vm.roll(from + epochs);
+        vm.prank(payer);
+        pay.deposit(IERC20(address(token)), payer, 0);
+        uint256 payeeBefore = pay.accountOf(IERC20(address(token)), payee).funds;
+
+        try pay.settleRail(id, block.number) returns (uint256 gross, uint256 n, uint256 c, uint256 f, uint256 gotUpTo, string memory note) {
+            assertLe(gross, rate * epochs, "P-13: a malicious validator doubled the payment");
+            assertLe(gotUpTo, block.number, "P-13: a malicious validator settled past the range");
+        } catch {
+            assertEq(pay.accountOf(IERC20(address(token)), payee).funds, payeeBefore,
+                     "P-13: a refused settlement must not credit the payee");
+        }
     }
 }

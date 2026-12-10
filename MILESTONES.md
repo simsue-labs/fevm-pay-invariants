@@ -15,10 +15,10 @@ ones `evidence/campaign.md` carries, which CI regenerates and diffs.
 | criterion | status | evidence / command |
 | --- | --- | --- |
 | at least **14 invariants** green in CI at a pinned upstream commit | **partial: 10** | `forge test --match-contract PaymentsInvariantsTest` → 10 predicates, all pass; the deep profile runs 300 × 150 = 45,000 calls with 0 reverts (`evidence/campaign.md`). The gap to 14 is the grant's work: the four missing ones are the milestone's own bullets, listed below. |
-| at least **10 stateless properties** green in CI | **met: 10** | `forge test --match-contract PaymentsPropertiesTest` → 10 properties, 256 fuzz runs each: split and cap, operator allowance, one-time payment against the fixed lockup, future-epoch refusal, single terminate, terminated rails cannot raise their rate, the commission maximum, deposit/withdraw round trip, and a withdrawal that never touches locked funds. |
+| at least **10 stateless properties** green in CI | **met: 13** | `forge test --match-contract PaymentsPropertiesTest` → 13 properties, 256 fuzz runs each: split and cap, operator allowance, one-time payment against the fixed lockup, future-epoch refusal, single terminate, terminated rails cannot raise their rate, the commission maximum, deposit/withdraw round trip, a withdrawal that never touches locked funds, and three validator modes (reduce-amount settles the reduced amount, reduce-duration stops earlier or is refused when the reduction is zero, and a malicious validator cannot double the payment or settle past the range). |
 | operator allowance accounting (downgrade, one-time payments, the decrease clamp) | **partial: the accounting is pinned, the clamp is not** | `invariant_operatorUsageMatchesLiveRails` (INV-10) pins `rateUsage` to the sum of the live rails the operator holds; `invariant_operatorUsageWithinAllowance` (INV-4) checks usage against the allowance and skips a payer after it lowers the allowance below usage; `testFuzz_oneTimePaymentBoundedByFixedLockup` covers the one-time path. **Not covered:** that an increase *after* such a downgrade reverts. The suite tried that as a ghost ceiling and it failed for a legitimate reason — the handler re-approves the payer with a large allowance in `_preparePayer`, which lifts the reduce-only clamp the contract documents — so the row says the gap instead of shipping a test that measures the harness. |
 | rate-change queue segments | **not started** | the handler can call `modifyRailPayment`, and INV-9 compares the split it produces, but there is no invariant over multi-segment settlement or segment boundaries. |
-| validated rails in every validator mode | **partial** | `EscapeHatch.t.sol` drives a validator that reverts on every settle (`BreakingValidator`); standard, reduce-amount, reduce-duration and custom-return modes are not exercised. |
+| validated rails in every validator mode | **partial: four of five modes covered** | `EscapeHatch.t.sol` drives a validator that reverts on every settle (`BreakingValidator`); standard mode is the default in every stateful run; the three new properties cover reduce-amount, reduce-duration and malicious. **Custom-return** (an arbitrary `modifiedAmount`/`settleUpto` pair) has no property yet. |
 | termination with a lagging lockup, and finalization | **met for the escape hatch, partial otherwise** | `EscapeHatch.t.sol` (5 properties: caller, live rail, end-epoch boundary, full payment through a broken validator, no replay) and INV-6 (`a finalized rail is empty`). The `endEpoch` derivation when the payer's lockup lags is the subject of finding **F-2** and has no property yet. |
 | a Calibration-fork mode | **not started** | — |
 | Echidna and Medusa entry points | **not started** | Foundry only. |
@@ -45,7 +45,7 @@ ones `evidence/campaign.md` carries, which CI regenerates and diffs.
 
 ## What this table changes about the work
 
-1. **The honest headline for a reviewer is "10 of 14 invariants, 10 of 10 properties".**
+1. **The honest headline for a reviewer is "10 of 14 invariants; the property target is met (13 against a bar of 10)".**
    Writing it down costs nothing now and costs a lot later: a reviewer who counts
    and finds 9 after reading "14" discounts everything else in the repository.
 2. **Three of the four missing invariants are already modelled in the handler**
@@ -59,7 +59,7 @@ ones `evidence/campaign.md` carries, which CI regenerates and diffs.
 ## Reproduce
 
 ```bash
-bash setup.sh && forge test          # 24 tests: 10 invariants + 10 + 4 + 4 properties
+bash setup.sh && forge test          # 27 tests: 10 invariants + 13 + 4 + 4 properties
 python3 scripts/campaign.py --check  # evidence/campaign.md is what this checkout produces
 python3 scripts/check_docs.py        # every file and test cited in the docs exists
 ```
