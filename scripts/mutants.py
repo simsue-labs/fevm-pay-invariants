@@ -54,6 +54,26 @@ MUTANTS = {
         "caught",
         "a retried settlement no longer returns zero; three of the four timing properties fail",
     ),
+    # P-9 must fail: the escape hatch stops being the payer's and any address can drain a
+    # terminated rail in full, without validation.
+    "escape-hatch-any-caller": (
+        "        validateRailTerminated(railId)\n        onlyRailClient(railId)\n"
+        "        settleAccountLockupBeforeAndAfterForRail(railId, false, 0)",
+        "        validateRailTerminated(railId)\n"
+        "        settleAccountLockupBeforeAndAfterForRail(railId, false, 0) // mutant: no caller check",
+        "test/invariant/EscapeHatch.t.sol",
+        "caught",
+        "a payee, operator or stranger can settle a terminated rail in full",
+    ),
+    # P-11 must fail: the hatch no longer waits for the termination epoch, so it settles a
+    # terminated rail early — the escape hatch becomes a way to pay ahead of the schedule.
+    "escape-hatch-ignores-end-epoch": (
+        "            block.number > maxSettleEpoch,",
+        "            block.number >= 0, // mutant",
+        "test/invariant/EscapeHatch.t.sol",
+        "caught",
+        "the hatch pays before the termination epoch instead of reverting",
+    ),
     # Declared equivalent: the post-call lockup invariant rejects the same withdrawals.
     "withdraw-ignores-lockup": (
         "        require(amount <= available, Errors.InsufficientUnlockedFunds(available, amount));",

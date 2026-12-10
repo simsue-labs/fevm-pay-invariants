@@ -60,6 +60,10 @@ forge test --match-contract PaymentsPropertiesTest
 
 forge test --match-contract SettlementTimingTest
  → 4/4 timing properties hold (256 fuzz runs each; removing the replay guard fails 3 of 4)
+
+forge test --match-contract EscapeHatchTest
+ → 5/5 escape-hatch properties hold (256 fuzz runs each; removing the caller check or the
+   end-epoch guard each fail it)
 ```
 
 The full log is in [`evidence/campaign-2026-12-11.txt`](evidence/campaign-2026-12-11.txt).

@@ -103,6 +103,30 @@ Measured (2026-12-11, local): all four pass at 256 fuzz runs each. Removing the
 properties bite where it matters; P-7 stays green because the terminated path reaches the
 same guarantee through `endEpoch` rather than through the guard, which is why both exist.
 
+## Escape-hatch properties (P-9 … P-13) — `test/invariant/EscapeHatch.t.sol`
+
+`settleTerminatedRailWithoutValidation` skips the validator *by design* — it is the way a
+rail whose validator cannot answer still gets paid. Skipping validation is therefore not a
+bug to test; the guards around it are the whole safety argument, and these five properties
+pin them.
+
+| id | property | mechanism it protects |
+| --- | --- | --- |
+| P-9 | only the rail's payer may call it; payee, operator and a stranger all revert `OnlyRailClientAllowed` | `onlyRailClient(railId)` — without it any address could drain a terminated rail in full |
+| P-10 | a live rail cannot use it: the call reverts `RailNotTerminated` | `validateRailTerminated` — the hatch is not a way to bypass validation on a running rail |
+| P-11 | it reverts `CannotSettleTerminatedRailBeforeMaxEpoch` at `endEpoch` and settles exactly to `endEpoch` after | the `block.number > maxSettleEpoch` require — the hatch cannot pay ahead of the termination schedule |
+| P-12 | a validator that reverts on every `validatePayment` stops `settleRail` but not the hatch, which pays `rate x (endEpoch - start)` with `net + commission + fee = gross` and finalises the rail | the point of the hatch, and that skipping validation does not skip the fee split or the ledger |
+| P-13 | the hatch cannot be replayed: a second call reverts and moves no balance | `finalizeTerminatedRail` zeroing the rail |
+
+Ledger detail the tests make explicit: settlement moves *accounted* funds, not tokens. The
+payer is charged the gross, the payee credited net, the fee account holds the fee, and the
+contract's token balance is unchanged until somebody withdraws — so a reviewer looking for
+a token transfer at settlement time is looking in the wrong place.
+
+Measured (2026-12-11, local): all five pass at 256 fuzz runs each. Two mutants were added
+for them — removing `onlyRailClient` and neutralising the end-epoch require — and the
+mutation check catches both (6 caught, 1 equivalent overall).
+
 ## Deliberate non-invariants
 
 - **`lockupCurrent == Σ (lockupFixed + paymentRate × lockupPeriod)`** — false by design:
