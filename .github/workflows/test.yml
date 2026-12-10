@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
       - name: Fetch pinned Filecoin Pay sources
-        run: ./setup.sh
+        run: bash setup.sh   # the API upload path carries no exec bit; bash does not need one
       - name: Properties
         run: forge test --match-contract PaymentsPropertiesTest
       - name: Invariants (default campaign)
