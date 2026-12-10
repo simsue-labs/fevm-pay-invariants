@@ -15,6 +15,6 @@ jobs:
         with:
           version: stable
       - name: fetch the pinned upstream and run the suite
-        run: ./setup.sh && forge test
+        run: bash setup.sh && forge test
       - name: deep invariant profile (shorter depth for CI)
-        run: FOUNDRY_PROFILE=default FOUNDRY_INVARIANT_RUNS=32 FOUNDRY_INVARIANT_DEPTH=40 forge test --match-contract PaymentsInvariantsTest
+        run: forge test --match-contract PaymentsInvariantsTest
