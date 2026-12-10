@@ -83,6 +83,26 @@ Tokens only enter through `MockERC20.mint` in the handler and leave only through
 holders. If any path sends tokens to an address outside the tracked set (a hard-coded sink,
 a swap, a bridge), the equality breaks. This is the "no hidden sink" property.
 
+## INV-9 — The handler never observes a violation (differential)
+
+INV-1 to INV-8 read the contract's state from outside. INV-9 reads the *handler's* own
+expectations: before each call the handler computes what the contract should do — gross to
+net, commission, network fee, direction of every balance move — and after the call compares
+it with the effect it actually measured. The first disagreement is stored as a string and
+INV-9 asserts that string is empty.
+
+That is a different kind of test from the others, and it exists because they can all pass
+while a path is still wrong: a settlement that moves the right total between the right
+accounts but splits it differently from the declared commission rate leaves INV-1 (solvency)
+and INV-7 (split conserved) intact only if the split is conserved *with itself*. INV-9 pins
+the split to the contract's own inputs, so a change in `commissionRateBps` handling or in
+the post-fee base fails here even when every total still adds up.
+
+Where it breaks: `_settleSegmentGross` computing the commission on the gross instead of the
+post-fee amount, a one-time payment crediting the payee's net twice, or a settlement whose
+reported epoch disagrees with the range it actually paid. Those are exactly the paths the
+unit tests reach in isolation, and the sequences here reach them in combination.
+
 
 ## Timing properties (P-5 … P-8) — `test/invariant/SettlementTiming.t.sol`
 

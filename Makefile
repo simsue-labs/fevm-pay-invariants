@@ -1,4 +1,4 @@
-.PHONY: setup test deep properties mutate clean
+.PHONY: setup test deep properties campaign mutate clean
 
 setup:
 	./setup.sh
@@ -8,6 +8,9 @@ test: setup
 
 deep: setup
 	FOUNDRY_PROFILE=deep forge test --match-contract PaymentsInvariantsTest
+
+campaign: setup
+	python3 scripts/campaign.py
 
 properties: setup
 	forge test --match-contract PaymentsPropertiesTest
