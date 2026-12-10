@@ -11,6 +11,9 @@ The repository contains **tests only**. No production code is modified, forked o
 into version control: `setup.sh` checks out the pinned upstream commit and copies `src/`
 and `lib/` next to the tests at run time.
 
+Scope, coverage and the disclosure log are mapped to the RFP in
+[`docs/REVIEW.md`](docs/REVIEW.md).
+
 ## What the suite checks
 
 | ID | Invariant | Why it matters |
