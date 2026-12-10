@@ -86,6 +86,7 @@ Requires [Foundry](https://getfoundry.sh) (`forge`, solc 0.8.30 auto-installed) 
 bash setup.sh              # clone filecoin-pay at the pinned commit, copy src/ and lib/
 forge test                 # invariants (64 runs / 60 depth) + properties
 python3 scripts/campaign.py --check   # is evidence/campaign.md what this checkout produces?
+python3 scripts/check_docs.py        # does every file and test the docs cite exist?
 ```
 
 For a deeper campaign:

@@ -19,6 +19,8 @@ jobs:
         run: forge test --match-contract PaymentsInvariantsTest
       - name: Invariants (deep campaign)
         run: FOUNDRY_PROFILE=deep forge test --match-contract PaymentsInvariantsTest
+      - name: Documents cite what is in the tree
+        run: python3 scripts/check_docs.py --selftest && python3 scripts/check_docs.py
       - name: The campaign record is what this checkout produces
         run: python3 scripts/campaign.py --check
       - name: evidence is committed

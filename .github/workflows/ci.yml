@@ -16,6 +16,8 @@ jobs:
           version: stable
       - name: fetch the pinned upstream and run the suite
         run: bash setup.sh && forge test
+      - name: documents cite what is in the tree
+        run: python3 scripts/check_docs.py --selftest && python3 scripts/check_docs.py
       - name: deep campaign (300 runs x 150 depth)
         run: FOUNDRY_PROFILE=deep forge test --match-contract PaymentsInvariantsTest
 
