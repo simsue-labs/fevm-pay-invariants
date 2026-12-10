@@ -1,7 +1,6 @@
-# upstream sources fetched by setup.sh
-/src/
-/lib/
-/.vendor/
-/out/
-/cache/
-/upstream/
+out/
+cache/
+src/
+lib/
+upstream/
+.vendor/
