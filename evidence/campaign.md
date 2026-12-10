@@ -5,8 +5,8 @@ diff. The upstream Filecoin Pay sources are pinned at `04ded6af6c15c4b5d98545f39
 
 | campaign | profile | runs | depth | calls | reverts | invariants | verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| PaymentsInvariantsTest | default (every push) | 64 | 60 | 3,840 | 0 | 9 | all pass |
-| PaymentsInvariantsTest | deep (`make deep`) | 300 | 150 | 45,000 | 0 | 9 | all pass |
+| PaymentsInvariantsTest | default (every push) | 64 | 60 | 3,840 | 0 | 10 | all pass |
+| PaymentsInvariantsTest | deep (`make deep`) | 300 | 150 | 45,000 | 0 | 10 | all pass |
 
 ## The invariants the deep campaign ran
 
@@ -14,6 +14,7 @@ diff. The upstream Filecoin Pay sources are pinned at `04ded6af6c15c4b5d98545f39
 * `invariant_lockupRateMatchesLiveRails` — Success
 * `invariant_lockupWithinFunds` — Success
 * `invariant_noObservedViolation` — Success
+* `invariant_operatorUsageMatchesLiveRails` — Success
 * `invariant_operatorUsageWithinAllowance` — Success
 * `invariant_settlementMonotone` — Success
 * `invariant_settlementSplitConserved` — Success

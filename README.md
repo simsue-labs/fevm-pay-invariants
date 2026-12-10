@@ -59,12 +59,14 @@ green run's numbers, not a claim:
 
 | campaign | runs | depth | calls | reverts | invariants | verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| default (every push) | 64 | 60 | 3,840 | 0 | 9 | all pass |
-| deep (`make deep`) | 300 | 150 | **45,000** | 0 | 9 | all pass |
+| default (every push) | 64 | 60 | 3,840 | 0 | 10 | all pass |
+| deep (`make deep`) | 300 | 150 | **45,000** | 0 | 10 | all pass |
 
-* **9 invariants** (INV-1 … INV-9 in [`INVARIANTS.md`](INVARIANTS.md)), including a
+* **10 invariants** (INV-1 … INV-10 in [`INVARIANTS.md`](INVARIANTS.md)), including a
   differential one (`invariant_noObservedViolation`) that compares the handler's own
-  expected split with what the contract did.
+  expected split with what the contract did, and an accounting one
+  (`invariant_operatorUsageMatchesLiveRails`) that pins the operator's `rateUsage` to the
+  rails it holds.
 * **6 stateless properties** (`PaymentsPropertiesTest`, 256 fuzz runs each), **4 timing
   properties** (`SettlementTimingTest`), **5 escape-hatch properties** (`EscapeHatchTest`),
   **4 FEVM epoch edges** (`FevmEpochEdgesTest`) — 20 test entries in all, counted by

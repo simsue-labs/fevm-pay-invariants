@@ -129,6 +129,30 @@ contract PaymentsInvariantsTest is Test {
         }
     }
 
+    /// INV-10
+    /// The operator's own accounting: `rateUsage` must equal the sum of the payment
+    /// rates of the live rails that operator holds for that payer. INV-3 pins the
+    /// payer's side of the same sum; this pins the operator side, which is what the
+    /// allowance is enforced against. A rate change that updates one and not the
+    /// other leaves the operator either unable to bill a rail it holds or able to
+    /// bill past the allowance the payer granted.
+    function invariant_operatorUsageMatchesLiveRails() public view {
+        for (uint256 i = 0; i < 2; i++) {
+            address who = payers[i];
+            FilecoinPayV1.OperatorApproval memory ap =
+                pay.approvalOf(IERC20(address(token)), who, operator);
+            uint256 last = handler.lastRailId();
+            uint256 expected;
+            for (uint256 id = 1; id <= last; id++) {
+                FilecoinPayV1.Rail memory r = pay.railOf(id);
+                if (r.from == who && r.operator == operator && r.endEpoch == 0) {
+                    expected += r.paymentRate;
+                }
+            }
+            assertEq(ap.rateUsage, expected, "INV-10: operator rateUsage != sum of live rail rates");
+        }
+    }
+
     /// INV-5
     function invariant_settlementMonotone() public view {
         uint256 last = handler.lastRailId();

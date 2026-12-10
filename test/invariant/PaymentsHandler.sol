@@ -74,6 +74,7 @@ contract PaymentsHandler is Test {
     /// accepts that on purpose, so INV-4 is only asserted before such a downgrade.
     mapping(address => bool) public allowanceLowered;
 
+
     /// Diagnostics: the final settle() of a rail returns finalSettledEpoch = 0 because
     /// finalization zeroes settledUpTo before the return value is built.
     uint256 public finalEpochResetOnFinalize;

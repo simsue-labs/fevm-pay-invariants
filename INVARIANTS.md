@@ -83,6 +83,21 @@ Tokens only enter through `MockERC20.mint` in the handler and leave only through
 holders. If any path sends tokens to an address outside the tracked set (a hard-coded sink,
 a swap, a bridge), the equality breaks. This is the "no hidden sink" property.
 
+## INV-10 — The operator's usage equals the rails it holds
+
+`INV-3` pins the payer's side of the same sum: the account's `lockupRate` must equal the
+payment rates of the payer's live rails. `INV-10` pins the operator's side:
+`approval.rateUsage` must equal the sum of `paymentRate` over the live rails where
+`from = payer` and `operator = the approved operator`. The allowance is enforced against
+`rateUsage`, so a rate change that updates the rail and not the approval (or the reverse)
+either leaves the operator unable to bill a rail it holds or lets it bill past the
+allowance the payer granted.
+
+Where it breaks: `modifyRailPayment` computing the usage delta from the new rate instead of
+the difference, a termination that leaves the rate in `rateUsage`, or a rail created under
+one operator and modified under another. None of those change any balance, so only a
+relation between two records catches them.
+
 ## INV-9 — The handler never observes a violation (differential)
 
 INV-1 to INV-8 read the contract's state from outside. INV-9 reads the *handler's* own
