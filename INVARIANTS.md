@@ -83,6 +83,26 @@ Tokens only enter through `MockERC20.mint` in the handler and leave only through
 holders. If any path sends tokens to an address outside the tracked set (a hard-coded sink,
 a swap, a bridge), the equality breaks. This is the "no hidden sink" property.
 
+
+## Timing properties (P-5 … P-8) — `test/invariant/SettlementTiming.t.sol`
+
+The stateful suite proves balances add up; it cannot easily isolate *how many times* the
+same epoch may be paid, which is the double-payment risk a settlement crank creates when it
+is retried. These four properties pin the timing path:
+
+| id | property | mechanism it protects |
+| --- | --- | --- |
+| P-5 | settling the same `untilEpoch` twice pays zero the second time, moves no balance and charges no fee | `settleRailInternal`'s `startEpoch >= maxSettlementEpoch` early return — the only thing between a retried crank and a double payment |
+| P-6 | a settlement cannot be rewound: asking for an earlier epoch pays zero and leaves `settledUpTo` where it was | the same guard, read as monotonicity of `settledUpTo` |
+| P-7 | a terminated rail pays only the railed range, never past `endEpoch`, and a second call reverts rather than silently paying again | `maxSettlementEpoch = min(untilEpoch, endEpoch)` + `finalizeTerminatedRail` |
+| P-8 | `lockupCurrent <= funds` and the contract's token balance is unchanged across a settle replay | the precondition INV-1 needs, held for the timing path |
+
+Measured (2026-12-11, local): all four pass at 256 fuzz runs each. Removing the
+`startEpoch >= maxSettlementEpoch` guard turns **three of the four** red
+(`NoProgressInSettlement`, an arithmetic underflow, and the replay assertions), so the
+properties bite where it matters; P-7 stays green because the terminated path reaches the
+same guarantee through `endEpoch` rather than through the guard, which is why both exist.
+
 ## Deliberate non-invariants
 
 - **`lockupCurrent == Σ (lockupFixed + paymentRate × lockupPeriod)`** — false by design:

@@ -44,6 +44,16 @@ MUTANTS = {
         "caught",
         "balanceOf(payments) drifts above the ledger sum",
     ),
+    # P-5/P-6/P-8 must fail: the "already settled" early return is removed, so a retried
+    # settlement walks into the segment logic with start == max and underflows or reports
+    # no progress instead of paying zero.
+    "settle-replay-guard-removed": (
+        "        if (startEpoch >= maxSettlementEpoch) {",
+        "        if (false) { // mutant",
+        "test/invariant/SettlementTiming.t.sol",
+        "caught",
+        "a retried settlement no longer returns zero; three of the four timing properties fail",
+    ),
     # Declared equivalent: the post-call lockup invariant rejects the same withdrawals.
     "withdraw-ignores-lockup": (
         "        require(amount <= available, Errors.InsufficientUnlockedFunds(available, amount));",

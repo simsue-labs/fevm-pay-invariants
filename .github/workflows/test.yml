@@ -1,0 +1,21 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  invariant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Fetch pinned Filecoin Pay sources
+        run: ./setup.sh
+      - name: Properties
+        run: forge test --match-contract PaymentsPropertiesTest
+      - name: Invariants (default campaign)
+        run: forge test --match-contract PaymentsInvariantsTest
+      - name: Invariants (deep campaign)
+        run: FOUNDRY_PROFILE=deep forge test --match-contract PaymentsInvariantsTest
