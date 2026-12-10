@@ -151,4 +151,77 @@ contract PaymentsPropertiesTest is Test {
         assertEq(net, gross - fee - comm, "net must be the remainder");
         assertEq(pay.accountOf(IERC20(address(token)), payee).funds, net, "payee balance must equal net");
     }
+
+    /// P-7: a rail is terminated once. A second terminate is refused, whatever the
+    ///      caller and however much time has passed — otherwise the end epoch (and the
+    ///      escape hatch's window) could be rewritten by a retried crank.
+    function testFuzz_terminatingTwiceIsRefused(uint256 rate, uint256 elapsed) public {
+        rate = bound(rate, 1, 1e12);
+        elapsed = bound(elapsed, 1, 2_000);
+        _fund(1e24);
+        uint256 id = _openRail(rate, 100, 0);
+
+        vm.roll(block.number + elapsed);
+        vm.prank(payer);
+        pay.deposit(IERC20(address(token)), payer, 0);
+
+        vm.prank(operator);
+        pay.terminateRail(id);
+        uint256 endEpoch = pay.railOf(id).endEpoch;
+        assertGt(endEpoch, 0, "terminate must stamp an end epoch");
+
+        vm.prank(operator);
+        vm.expectRevert();
+        pay.terminateRail(id);
+        assertEq(pay.railOf(id).endEpoch, endEpoch, "end epoch must not move on a refused second terminate");
+    }
+
+    /// P-8: on a terminated rail the operator may lower the rate but never raise it.
+    ///      An increase would let a rail that has ended keep accruing at a higher rate.
+    function testFuzz_aTerminatedRailCannotRaiseItsRate(uint256 rate, uint256 higher) public {
+        rate = bound(rate, 1, 1e12);
+        higher = bound(higher, rate + 1, 1e13);
+        _fund(1e24);
+        uint256 id = _openRail(rate, 100, 0);
+
+        vm.roll(block.number + 10);
+        vm.prank(payer);
+        pay.deposit(IERC20(address(token)), payer, 0);
+        vm.prank(operator);
+        pay.terminateRail(id);
+
+        vm.prank(operator);
+        vm.expectRevert();
+        pay.modifyRailPayment(id, higher, 0);
+        assertEq(pay.railOf(id).paymentRate, rate, "a refused raise must not change the rate");
+    }
+
+    /// P-9: a commission rate above the protocol maximum is refused at creation, for
+    ///      any amount, so no rail can be opened on terms the settlement math cannot
+    ///      express.
+    function testFuzz_commissionAboveMaximumIsRefused(uint256 bps) public {
+        bps = bound(bps, 10_001, type(uint64).max);
+        _fund(1e20);
+
+        vm.prank(operator);
+        vm.expectRevert();
+        pay.createRail(IERC20(address(token)), payer, payee, address(0), bps, feeRecipient);
+    }
+
+    /// P-10: a deposit followed by a withdrawal of the same amount leaves nothing
+    ///       behind — no dust created by the round trip, no lockup, no credit.
+    function testFuzz_depositWithdrawRoundTripLeavesNothing(uint256 amount) public {
+        amount = bound(amount, 1, 1e24);
+        token.mint(payer, amount);
+        vm.startPrank(payer);
+        token.approve(address(pay), amount);
+        pay.deposit(IERC20(address(token)), payer, amount);
+        pay.withdraw(IERC20(address(token)), amount);
+        vm.stopPrank();
+
+        FilecoinPayV1.Account memory a = pay.accountOf(IERC20(address(token)), payer);
+        assertEq(a.funds, 0, "funds must be zero after the round trip");
+        assertEq(a.lockupCurrent, 0, "no lockup may be left behind");
+        assertEq(token.balanceOf(payer), amount, "the payer must have its tokens back");
+    }
 }
