@@ -23,8 +23,8 @@ diff. The upstream Filecoin Pay sources are pinned at `04ded6af6c15c4b5d98545f39
 
 ## Stateless properties and the whole suite
 
-* `PaymentsPropertiesTest`: **13** properties, 0 failing.
-* whole suite (`forge test`): **27** tests, 0 failing (an invariant contract counts as one test entry and reports its predicates separately).
+* `PaymentsPropertiesTest`: **15** properties, 0 failing.
+* whole suite (`forge test`): **29** tests, 0 failing (an invariant contract counts as one test entry and reports its predicates separately).
 
 By contract:
 
@@ -33,12 +33,14 @@ By contract:
 | `EscapeHatchTest` | 5 |
 | `FevmEpochEdgesTest` | 4 |
 | `PaymentsInvariantsTest` | 1 |
-| `PaymentsPropertiesTest` | 13 |
+| `PaymentsPropertiesTest` | 15 |
 | `SettlementTimingTest` | 4 |
 
 Every test in the suite:
 
 * `invariant_finalizedRailIsEmpty`
+* `testFuzz_aCustomValidatorAskingForMoreIsClampedOrRefused(uint256,uint256`
+* `testFuzz_aCustomValidatorCannotPayMoreAndCanPayLess(uint256,uint256,uint256`
 * `testFuzz_aLiveRailCannotUseTheEscapeHatch(uint256`
 * `testFuzz_aMaliciousValidatorCannotOverpay(uint256,uint256`
 * `testFuzz_aTerminatedRailCannotRaiseItsRate(uint256,uint256`

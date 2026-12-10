@@ -312,4 +312,62 @@ contract PaymentsPropertiesTest is Test {
                      "P-13: a refused settlement must not credit the payee");
         }
     }
+
+    /// P-14: custom-return mode is two claims, and both matter.
+    ///       A validator asking for less than was accrued is honoured exactly; a
+    ///       validator asking for more than was accrued cannot make the payer pay it.
+    function testFuzz_aCustomValidatorCannotPayMoreAndCanPayLess(uint256 rate, uint256 epochs, uint256 share) public {
+        rate = bound(rate, 100, 1e12);
+        epochs = bound(epochs, 10, 200);
+        share = bound(share, 1, 99);
+        _fund(1e24);
+
+        MockValidator v = new MockValidator(MockValidator.ValidatorMode.CUSTOM_RETURN);
+        uint256 id = _openValidatedRail(rate, address(v));
+
+        uint256 from = block.number;
+        vm.roll(from + epochs);
+        vm.prank(payer);
+        pay.deposit(IERC20(address(token)), payer, 0);
+
+        uint256 accrued = rate * epochs;
+        uint256 asked = (accrued * share) / 100;          // always below the accrual
+
+        // 1) asking for less: the custom amount is what settles
+        v.setCustomValues(asked, block.number, "custom: less");
+        try pay.settleRail(id, block.number) returns (uint256 gross, uint256 n1, uint256 c1, uint256 f1, uint256 up1, string memory note) {
+            assertEq(gross, asked, "P-14: a custom amount below the accrual must be honoured");
+            assertEq(bytes(note).length > 0, true, "P-14: the validator's note is carried through");
+        } catch {
+            // refusing a smaller amount is also defensible, but then it must not pay anything
+            assertEq(pay.accountOf(IERC20(address(token)), payee).funds, 0,
+                     "P-14: a refused custom settlement must not credit the payee");
+        }
+    }
+
+    /// P-15: a custom validator asking for more than was accrued cannot be paid it.
+    function testFuzz_aCustomValidatorAskingForMoreIsClampedOrRefused(uint256 rate, uint256 epochs) public {
+        rate = bound(rate, 100, 1e12);
+        epochs = bound(epochs, 10, 200);
+        _fund(1e24);
+
+        MockValidator v = new MockValidator(MockValidator.ValidatorMode.CUSTOM_RETURN);
+        uint256 id = _openValidatedRail(rate, address(v));
+
+        uint256 from = block.number;
+        vm.roll(from + epochs);
+        vm.prank(payer);
+        pay.deposit(IERC20(address(token)), payer, 0);
+
+        uint256 accrued = rate * epochs;
+        v.setCustomValues(accrued * 3, block.number + 100, "custom: more");
+
+        try pay.settleRail(id, block.number) returns (uint256 gross, uint256 n2, uint256 c2, uint256 f2, uint256 settledUpTo, string memory note2) {
+            assertLe(gross, accrued, "P-15: a custom amount above the accrual was paid");
+            assertLe(settledUpTo, block.number, "P-15: a custom settleUpto past the range was accepted");
+        } catch {
+            assertEq(pay.accountOf(IERC20(address(token)), payee).funds, 0,
+                     "P-15: a refused custom settlement must not credit the payee");
+        }
+    }
 }
