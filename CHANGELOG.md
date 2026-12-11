@@ -57,5 +57,7 @@ between a local checkout and the remote that CI reads.
 | `testFuzz_theEscapeHatchWaitsForTheEndEpoch` | `test/invariant/EscapeHatch.t.sol` | 2026-12-11 · Escape hatch: the payer-only, end-epoch-bounded path pays in full through a broken validator (RFP 1) | settleTerminatedRailWithoutValidation |
 | `testFuzz_twoChangesArePricedEndToEnd` | `test/invariant/RateSegments.t.sol` | 2026-12-11 · Rate-change segments: the schedule is paid end to end, once per epoch (RFP 1) | deposit, modifyRailPayment, railOf, rateChangeQueueSizeOf, settleRail |
 | `testFuzz_withdrawNeverTouchesLocked` | `test/invariant/PaymentsProperties.t.sol` | 2026-12-11 · FilecoinPayV1 invariant and property harness (pinned 04ded6a) | accountOf, withdraw |
+| `testFuzz_aLoweredAllowanceCannotBeClimbedBackByTheOperator` | `test/invariant/PaymentsProperties.t.sol` | ? · ? | approvalOf, modifyRailPayment, railOf, setOperatorApproval |
+| `testFuzz_aRaisedAllowanceLiftsTheClamp` | `test/invariant/PaymentsProperties.t.sol` | ? · ? | approvalOf, increaseOperatorApproval, modifyRailPayment, railOf, setOperatorApproval |
 
-46 entries: 10 invariants, 36 property tests.
+48 entries: 10 invariants, 38 property tests.

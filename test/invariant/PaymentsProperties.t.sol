@@ -370,4 +370,65 @@ contract PaymentsPropertiesTest is Test {
                      "P-15: a refused custom settlement must not credit the payee");
         }
     }
+
+    /// P-16: a payer who lowers an operator's rate allowance below what the operator already
+    ///      uses has clamped it: the operator may come down, but cannot climb back past the
+    ///      lowered ceiling. This is the half of the "downgrade" criterion the stateful suite
+    ///      could not reach — its handler re-approves the payer, which legitimately lifts the
+    ///      clamp, so the property has to be driven directly.
+    function testFuzz_aLoweredAllowanceCannotBeClimbedBackByTheOperator(uint256 rate) public {
+        rate = bound(rate, 4_000, 1e12);
+        _fund(1e24);
+        uint256 id = _openRail(rate, 100, 0);
+        uint256 ceiling = rate / 4;
+
+        vm.prank(payer);
+        pay.setOperatorApproval(IERC20(address(token)), operator, true, ceiling, 1e24, 5_000);
+
+        // The operator comes down; the usage follows, clamped at zero.
+        vm.prank(operator);
+        pay.modifyRailPayment(id, rate / 8, 0);
+        assertEq(pay.approvalOf(IERC20(address(token)), payer, operator).rateUsage, rate / 8);
+
+        // Climbing back to exactly the ceiling is allowed...
+        vm.prank(operator);
+        pay.modifyRailPayment(id, ceiling, 0);
+        assertEq(pay.approvalOf(IERC20(address(token)), payer, operator).rateUsage, ceiling);
+
+        // ...and past it is not, however the operator got there.
+        vm.prank(operator);
+        vm.expectRevert();
+        pay.modifyRailPayment(id, ceiling + 1, 0);
+
+        vm.prank(operator);
+        vm.expectRevert();
+        pay.modifyRailPayment(id, rate, 0);
+
+        // The rail is still at the ceiling: the refused calls applied nothing.
+        assertEq(pay.railOf(id).paymentRate, ceiling, "a refused increase must not move the rate");
+    }
+
+    /// P-17: the clamp is the payer's ceiling, not a lockout — when the payer raises the
+    ///      allowance again, the operator's increase goes through.
+    function testFuzz_aRaisedAllowanceLiftsTheClamp(uint256 rate, uint256 increase) public {
+        rate = bound(rate, 4_000, 1e12);
+        increase = bound(increase, 1, 1e12);
+        _fund(1e24);
+        uint256 id = _openRail(rate, 100, 0);
+        uint256 ceiling = rate / 4;
+
+        vm.prank(payer);
+        pay.setOperatorApproval(IERC20(address(token)), operator, true, ceiling, 1e24, 5_000);
+        vm.prank(operator);
+        pay.modifyRailPayment(id, rate / 8, 0);
+
+        uint256 target = ceiling + increase;
+        vm.prank(payer);
+        pay.increaseOperatorApproval(IERC20(address(token)), operator, increase, 0);
+
+        vm.prank(operator);
+        pay.modifyRailPayment(id, target, 0);
+        assertEq(pay.railOf(id).paymentRate, target, "the increase the payer re-allowed must go through");
+        assertEq(pay.approvalOf(IERC20(address(token)), payer, operator).rateUsage, target);
+    }
 }
