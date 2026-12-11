@@ -24,7 +24,7 @@ diff. The upstream Filecoin Pay sources are pinned at `04ded6af6c15c4b5d98545f39
 ## Stateless properties and the whole suite
 
 * `PaymentsPropertiesTest`: **15** properties, 0 failing.
-* whole suite (`forge test`): **34** tests, 0 failing (an invariant contract counts as one test entry and reports its predicates separately).
+* whole suite (`forge test`): **37** tests, 0 failing (an invariant contract counts as one test entry and reports its predicates separately).
 
 By contract:
 
@@ -34,6 +34,7 @@ By contract:
 | `FevmEpochEdgesTest` | 4 |
 | `PaymentsInvariantsTest` | 1 |
 | `PaymentsPropertiesTest` | 15 |
+| `RateSegmentsTest` | 3 |
 | `SettlementTimingTest` | 4 |
 | `TerminationLagTest` | 5 |
 
@@ -63,13 +64,16 @@ Every test in the suite:
 * `testFuzz_onlyThePayerMayUseTheEscapeHatch(uint256,uint256,uint256`
 * `testFuzz_operatorCannotExceedRateAllowance(uint256,uint256`
 * `testFuzz_settleRejectsFutureEpoch(uint256`
+* `testFuzz_settlementAtTheBoundaryPaysTheFirstSegmentOnly(uint256,uint256,uint256`
 * `testFuzz_settlementExactAcrossLargeEpochGap(uint256,uint256`
 * `testFuzz_settlementNeverRewinds(uint256,uint256,uint256`
 * `testFuzz_settlementSplit(uint256,uint256,uint256`
+* `testFuzz_splittingASettlementAtTheBoundaryPaysTheSame(uint256,uint256,uint256`
 * `testFuzz_terminatedRailAccruesNothingPastItsEnd(uint256,uint256,uint256`
 * `testFuzz_terminatedRailPaysInsideItsWindow(uint256,uint256,uint256,uint256`
 * `testFuzz_terminatingTwiceIsRefused(uint256,uint256`
 * `testFuzz_theEscapeHatchCannotBeReplayed(uint256,uint256`
 * `testFuzz_theEscapeHatchPaysInFullThroughABrokenValidator(uint256,uint256`
 * `testFuzz_theEscapeHatchWaitsForTheEndEpoch(uint256,uint256`
+* `testFuzz_twoChangesArePricedEndToEnd(uint256,uint256,uint256,uint256`
 * `testFuzz_withdrawNeverTouchesLocked(uint256,uint256,uint256,uint256`
