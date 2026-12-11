@@ -30,7 +30,7 @@ ones `evidence/campaign.md` carries, which CI regenerates and diffs.
 | criterion | status | evidence / command |
 | --- | --- | --- |
 | at least 10 invariants at a pinned USDFC commit | **not started** | this milestone is the grant's work |
-| a per-run reachability report showing every invariant exercised | **not started** | the Foundry handler prints per-action coverage counters, which is the shape the report would take (`afterInvariant()`); it is not a report yet |
+| a per-run reachability report showing every invariant exercised | **met, early** | `evidence/reachability.md`, generated from `evidence/reachability.json` by `scripts/reachability.py`: `test/invariant/Reachability.t.sol` drives a fixed sequence through the campaign's own handler (19 calls across 10 entry points), asserts every counter moved, and records the refused calls. One action — the payer escape hatch — is driven in its own suite instead, and the report says so rather than showing a zero silently. CI regenerates both files and fails on a diff. |
 | each divergence fixed upstream or documented with a reproduction | **not started** | the disclosure process for F-1/F-2 is the pattern it would follow |
 | a disclosure log entry for every finding, with maintainer acknowledgement before publication | **partial** | F-1 and F-2 have the private report; acknowledgement is pending, which is why they stay undisclosed |
 

@@ -28,7 +28,7 @@ diff. The upstream Filecoin Pay sources are pinned at `04ded6af6c15c4b5d98545f39
 ## Stateless properties and the whole suite
 
 * `PaymentsPropertiesTest`: **17** properties, 0 failing.
-* whole suite (`forge test`): **39** tests passing, 0 failing, 1 skipped (an invariant contract counts as one test entry and reports its predicates separately; the skipped entry is the Calibration fork suite, which needs `CALIBNET_RPC_URL`).
+* whole suite (`forge test`): **40** tests passing, 0 failing, 1 skipped (an invariant contract counts as one test entry and reports its predicates separately; the skipped entry is the Calibration fork suite, which needs `CALIBNET_RPC_URL`).
 
 By contract:
 
@@ -40,6 +40,7 @@ By contract:
 | `PaymentsInvariantsTest` | 1 |
 | `PaymentsPropertiesTest` | 17 |
 | `RateSegmentsTest` | 3 |
+| `ReachabilityTest` | 1 |
 | `SettlementTimingTest` | 4 |
 | `TerminationLagTest` | 5 |
 
@@ -85,3 +86,4 @@ Every test in the suite:
 * `testFuzz_theEscapeHatchWaitsForTheEndEpoch(uint256,uint256`
 * `testFuzz_twoChangesArePricedEndToEnd(uint256,uint256,uint256,uint256`
 * `testFuzz_withdrawNeverTouchesLocked(uint256,uint256,uint256,uint256`
+* `test_everyActionIsReached`

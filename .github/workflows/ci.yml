@@ -26,6 +26,11 @@ jobs:
           git diff --exit-code CHANGELOG.md
       - name: deep campaign (300 runs x 150 depth)
         run: FOUNDRY_PROFILE=deep forge test --match-contract PaymentsInvariantsTest
+      - name: reachability (every action the campaign claims to reach)
+        run: |
+          forge test --match-contract Reachability
+          python3 scripts/reachability.py --check
+          git diff --exit-code evidence/
 
   mutation:
     runs-on: ubuntu-latest

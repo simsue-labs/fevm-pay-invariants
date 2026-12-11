@@ -17,6 +17,14 @@ the artefact and the promise without reading the whole suite.
 | A Calibration-fork mode | **done, with a stated scope** — the harness runs on a fork of Calibration (head 4,320,839, chain id 314159); Filecoin Pay is not deployed there by us and the native FIL path needs a tFIL-funded deployer | `test/fork/CalibrationFork.t.sol`, `evidence/calibration.md` |
 | Responsible disclosure of findings | **done** for two observations | §Disclosure |
 
+## Reachability
+
+`evidence/reachability.md` is what the campaign actually exercised: a fixed sequence through the
+handler, 19 calls across 10 entry points, with the calls that must be refused counted rather than
+swallowed. It exists because an invariant that never reaches its state is green and empty (INV-11
+was, until the handler gained an action that settles a future epoch), and because "fourteen
+invariants exist" is a weaker claim than "here is the run".
+
 ## The campaign, as run
 
 * 14 invariants, 300 runs × 150 depth = **45,000 calls**, zero undetected
