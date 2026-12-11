@@ -12,6 +12,9 @@ GitHub is the history.
 
 | property | file | kind | calls |
 | --- | --- | --- | --- |
+| `test_aRailSettlesAtCalibrationsEpochScale` | `test/fork/CalibrationFork.t.sol` | property | createRail, deposit, modifyRailLockup, modifyRailPayment, railOf, settleRail |
+| `test_terminationUsesCalibrationsHeight` | `test/fork/CalibrationFork.t.sol` | property | accountOf, createRail, deposit, modifyRailLockup, modifyRailPayment, railOf, terminateRail |
+| `test_theForkCarriesCalibrationsHeight` | `test/fork/CalibrationFork.t.sol` | property | — |
 | `testFuzz_aLiveRailCannotUseTheEscapeHatch` | `test/invariant/EscapeHatch.t.sol` | fuzz property | settleTerminatedRailWithoutValidation |
 | `testFuzz_onlyThePayerMayUseTheEscapeHatch` | `test/invariant/EscapeHatch.t.sol` | fuzz property | settleTerminatedRailWithoutValidation |
 | `testFuzz_theEscapeHatchCannotBeReplayed` | `test/invariant/EscapeHatch.t.sol` | fuzz property | accountOf, settleTerminatedRailWithoutValidation |
@@ -65,4 +68,4 @@ GitHub is the history.
 | `testFuzz_laggingTerminationKeepsBooksBalanced` | `test/invariant/TerminationLag.t.sol` | fuzz property | accountOf, railOf, settleTerminatedRailWithoutValidation, terminateRail |
 | `testFuzz_terminatedRailPaysInsideItsWindow` | `test/invariant/TerminationLag.t.sol` | fuzz property | accountOf, railOf, settleTerminatedRailWithoutValidation, terminateRail |
 
-52 entries: 14 invariants, 38 property tests.
+55 entries: 14 invariants, 41 property tests.

@@ -28,6 +28,19 @@ jobs:
       - name: evidence is committed
         run: git diff --exit-code evidence/
 
+  calibration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: bash setup.sh
+      - name: the harness on a Calibration fork
+        env:
+          CALIBNET_RPC_URL: https://api.calibration.node.glif.io/rpc/v1
+        run: forge test --match-path 'test/fork/*'
+
   engines:
     runs-on: ubuntu-latest
     steps:

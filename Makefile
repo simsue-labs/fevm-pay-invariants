@@ -1,4 +1,4 @@
-.PHONY: setup test deep properties campaign docs mutate clean echidna medusa
+.PHONY: setup test deep properties campaign docs mutate clean fork echidna medusa
 
 setup:
 	./setup.sh
@@ -20,6 +20,10 @@ properties: setup
 
 mutate: setup
 	bash scripts/mutation_check.sh
+
+fork: setup
+	CALIBNET_RPC_URL=$${CALIBNET_RPC_URL:-https://api.calibration.node.glif.io/rpc/v1} \
+		forge test --match-path 'test/fork/*'
 
 echidna: setup
 	bash scripts/engines.sh echidna

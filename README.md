@@ -107,6 +107,7 @@ python3 scripts/check_docs.py        # does every file and test the docs cite ex
 For a deeper campaign:
 
 ```bash
+make fork                  # the harness on a Calibration fork (needs the public RPC)
 make echidna               # the same harness under Echidna (property mode)
 make medusa                # …and under Medusa (assertion mode)
 make deep                  # 300 runs x 150 depth, fail-on-revert on
@@ -133,6 +134,7 @@ test/invariant/TerminationLag.t.sol       termination under a lagging payer lock
 test/invariant/RateSegments.t.sol         rate-change segments priced end to end
 CHANGELOG.md                   every property and the code paths it calls (generated)
 test/echidna/EchidnaProperties.sol   the same claims under Echidna and Medusa
+test/fork/CalibrationFork.t.sol      the same contract at Calibration's epoch scale
 scripts/engines.sh             downloads and runs either engine
 scripts/changelog.py           builds CHANGELOG.md from the history
 ```

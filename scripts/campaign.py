@@ -87,7 +87,7 @@ def _campaign(result: dict) -> dict:
 
 
 def _suite(result: dict) -> dict:
-    passed = failed = 0
+    passed = failed = skipped = 0
     names: list[str] = []
     by_contract: dict[str, int] = {}
     for key, suite in result.items():
@@ -95,11 +95,17 @@ def _suite(result: dict) -> dict:
         for name, test in suite["test_results"].items():
             names.append(name.rstrip("()"))
             by_contract[contract] = by_contract.get(contract, 0) + 1
-            if test.get("status") == "Success":
+            status = test.get("status")
+            if status == "Success":
                 passed += 1
+            elif status == "Skipped":
+                # The Calibration fork suite skips itself when CALIBNET_RPC_URL is unset; that
+                # is a missing network, not a failing property, and counting it as a failure
+                # would make the record say the suite is red on every machine without an RPC.
+                skipped += 1
             else:
                 failed += 1
-    return {"passed": passed, "failed": failed, "names": sorted(names),
+    return {"passed": passed, "failed": failed, "skipped": skipped, "names": sorted(names),
             "by_contract": dict(sorted(by_contract.items()))}
 
 
@@ -136,9 +142,10 @@ def render() -> str:
     lines += ["", "## Stateless properties and the whole suite", "",
               f"* `{PROPERTY_CONTRACT}`: **{properties['passed']}** properties, "
               f"{properties['failed']} failing.",
-              f"* whole suite (`forge test`): **{everything['passed']}** tests, "
-              f"{everything['failed']} failing (an invariant contract counts as one test "
-              "entry and reports its predicates separately).",
+              f"* whole suite (`forge test`): **{everything['passed']}** tests passing, "
+              f"{everything['failed']} failing, {everything['skipped']} skipped (an invariant "
+              "contract counts as one test entry and reports its predicates separately; the "
+              "skipped entry is the Calibration fork suite, which needs `CALIBNET_RPC_URL`).",
               "", "By contract:", "",
               "| contract | tests |", "| --- | --- |"]
     for contract, n in everything["by_contract"].items():
