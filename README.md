@@ -105,6 +105,8 @@ python3 scripts/check_docs.py        # does every file and test the docs cite ex
 For a deeper campaign:
 
 ```bash
+make echidna               # the same harness under Echidna (property mode)
+make medusa                # …and under Medusa (assertion mode)
 make deep                  # 300 runs x 150 depth, fail-on-revert on
 make properties            # stateless properties only
 ```
@@ -128,6 +130,8 @@ test/invariant/PaymentsProperties.t.sol   stateless fuzz properties
 test/invariant/TerminationLag.t.sol       termination under a lagging payer lockup
 test/invariant/RateSegments.t.sol         rate-change segments priced end to end
 CHANGELOG.md                   every property with the commit that added it (generated)
+test/echidna/EchidnaProperties.sol   the same claims under Echidna and Medusa
+scripts/engines.sh             downloads and runs either engine
 scripts/changelog.py           builds CHANGELOG.md from the history
 ```
 

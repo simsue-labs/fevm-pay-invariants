@@ -1,4 +1,4 @@
-.PHONY: setup test deep properties campaign docs mutate clean
+.PHONY: setup test deep properties campaign docs mutate clean echidna medusa
 
 setup:
 	./setup.sh
@@ -21,5 +21,11 @@ properties: setup
 mutate: setup
 	bash scripts/mutation_check.sh
 
+echidna: setup
+	bash scripts/engines.sh echidna
+
+medusa: setup
+	bash scripts/engines.sh medusa
+
 clean:
-	rm -rf out cache src lib .vendor
+	rm -rf out cache src lib .vendor .tools echidna-corpus medusa-corpus

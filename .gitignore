@@ -4,3 +4,7 @@ src/
 lib/
 upstream/
 .vendor/
+.tools/
+echidna-corpus/
+medusa-corpus/
+crytic-export/

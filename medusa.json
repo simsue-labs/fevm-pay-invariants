@@ -1,0 +1,55 @@
+{
+  "fuzzing": {
+    "workers": 4,
+    "timeout": 600,
+    "testLimit": 100000,
+    "callSequenceLength": 80,
+    "shrinkLimit": 5000,
+    "corpusDirectory": "medusa-corpus",
+    "coverageEnabled": true,
+    "targetContracts": [
+      "EchidnaProperties"
+    ],
+    "deploymentOrder": [
+      "EchidnaProperties"
+    ],
+    "propertyTesting": {
+      "enabled": true,
+      "testPrefixes": [
+        "echidna_",
+        "property_"
+      ]
+    },
+    "assertionTesting": {
+      "enabled": true
+    },
+    "prelude": {
+      "predeployedContracts": {}
+    }
+  },
+  "compilation": {
+    "platform": "crytic-compile",
+    "platformConfig": {
+      "target": "test/echidna/EchidnaProperties.sol",
+      "solcVersion": "",
+      "exportDirectory": "",
+      "args": [
+        "--compile-force-framework",
+        "solc",
+        "--solc-remaps",
+        "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/ forge-std/=lib/forge-std/src/ @prb-math/=lib/prb-math/src/",
+        "--solc-args",
+        "--via-ir --optimize --optimize-runs 200"
+      ]
+    }
+  },
+  "logging": {
+    "level": "info"
+  },
+  "chainConfig": {
+    "codeSizeCheckDisabled": false,
+    "cheatCodes": {
+      "cheatCodesEnabled": false
+    }
+  }
+}

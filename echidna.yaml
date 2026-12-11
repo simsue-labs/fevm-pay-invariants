@@ -1,0 +1,19 @@
+# Echidna entry point — see test/echidna/EchidnaProperties.sol
+#
+# Compilation: crytic-compile's Foundry parser expects `out/build-info/*.output.json`, which
+# current Foundry releases no longer write, so this config drives solc directly with the same
+# inputs foundry.toml uses (solc 0.8.30, via-ir, optimizer 200 runs, the three remappings).
+# `bash setup.sh` must have run first: `lib/` and `src/` are fetched, not committed.
+testMode: property
+prefix: echidna_
+testLimit: 50000
+seqLen: 80
+shrinkLimit: 5000
+corpusDir: echidna-corpus
+cryticArgs:
+  - "--compile-force-framework"
+  - "solc"
+  - "--solc-remaps"
+  - "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/ forge-std/=lib/forge-std/src/ @prb-math/=lib/prb-math/src/"
+  - "--solc-args"
+  - "--via-ir --optimize --optimize-runs 200"

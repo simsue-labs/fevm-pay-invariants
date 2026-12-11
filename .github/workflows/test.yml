@@ -27,3 +27,19 @@ jobs:
         run: python3 scripts/campaign.py --check
       - name: evidence is committed
         run: git diff --exit-code evidence/
+
+  engines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: bash setup.sh
+      - name: Echidna in property mode
+        run: bash scripts/engines.sh echidna
+      - name: Medusa in assertion mode
+        run: bash scripts/engines.sh medusa
