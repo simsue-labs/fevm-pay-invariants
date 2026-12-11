@@ -131,7 +131,7 @@ test/invariant/PaymentsInvariants.t.sol   INV-1 … INV-10
 test/invariant/PaymentsProperties.t.sol   stateless fuzz properties
 test/invariant/TerminationLag.t.sol       termination under a lagging payer lockup
 test/invariant/RateSegments.t.sol         rate-change segments priced end to end
-CHANGELOG.md                   every property with the commit that added it (generated)
+CHANGELOG.md                   every property and the code paths it calls (generated)
 test/echidna/EchidnaProperties.sol   the same claims under Echidna and Medusa
 scripts/engines.sh             downloads and runs either engine
 scripts/changelog.py           builds CHANGELOG.md from the history
