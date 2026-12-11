@@ -18,6 +18,8 @@ jobs:
           version: stable
       - name: fetch the pinned upstream and run the suite
         run: bash setup.sh && forge test
+      - name: the copied sources are the pinned commit's bytes
+        run: python3 scripts/verify_upstream.py
       - name: documents cite what is in the tree
         run: python3 scripts/check_docs.py --selftest && python3 scripts/check_docs.py
       - name: the changelog is generated from the history, not typed

@@ -25,6 +25,14 @@ swallowed. It exists because an invariant that never reaches its state is green 
 was, until the handler gained an action that settles a future epoch), and because "fourteen
 invariants exist" is a weaker claim than "here is the run".
 
+## The code that runs is the code we tested
+
+`setup.sh` copies the pinned upstream into `src/`, `lib/` and `upstream/mocks/`; `scripts/verify_upstream.py`
+then compares each copied file with the blob the pinned commit records (`git hash-object` against
+`ls-tree`, and each submodule's HEAD against the gitlink). It prints one line per tree and fails on a
+single byte's difference, so a hand edit, a stale `.vendor` checkout or a moved fetch cannot leave the
+suite green against something else. CI runs it on every push.
+
 ## The campaign, as run
 
 * 14 invariants, 300 runs × 150 depth = **45,000 calls**, zero undetected
