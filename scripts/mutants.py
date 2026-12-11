@@ -54,6 +54,15 @@ MUTANTS = {
         "caught",
         "a retried settlement no longer returns zero; three of the four timing properties fail",
     ),
+    # INV-11 must fail: the upgrade guard against settling a future epoch is removed, so
+    # `settleAhead` records a settledUpTo ahead of block.number.
+    "settle-future-allowed": (
+        "        require(untilEpoch <= block.number, Errors.CannotSettleFutureEpochs(railId, untilEpoch, block.number));",
+        "        // mutant: a settlement may name an epoch that has not happened yet",
+        "test/invariant/PaymentsInvariants.t.sol",
+        "caught",
+        "settledUpTo is recorded past the current block",
+    ),
     # P-9 must fail: the escape hatch stops being the payer's and any address can drain a
     # terminated rail in full, without validation.
     "escape-hatch-any-caller": (

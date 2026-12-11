@@ -198,7 +198,7 @@ a token transfer at settlement time is looking in the wrong place.
 
 Measured (2026-12-11, local): all five pass at 256 fuzz runs each. Two mutants were added
 for them — removing `onlyRailClient` and neutralising the end-epoch require — and the
-mutation check catches both (6 caught, 1 equivalent overall).
+mutation check catches both (7 caught, 1 equivalent overall).
 
 ## Deliberate non-invariants
 

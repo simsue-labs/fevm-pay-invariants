@@ -385,6 +385,21 @@ contract PaymentsHandler is Test {
         }
     }
 
+    /// Ask for an epoch that has not happened yet. The contract must refuse it; a settlement
+    /// that accepted it would record a `settledUpTo` in the future, which INV-11 reads back.
+    /// Without this action INV-11 would be vacuous: every other call bounds its epoch by
+    /// `block.number`, so the check inside the contract would never be exercised.
+    function settleAhead(uint256 railSeed, uint256 ahead) public {
+        (uint256 railId, bool ok) = _rail(railSeed);
+        if (!ok) return;
+        uint256 until = block.number + bound(ahead, 1, 1_000);
+        try pay.settleRail(railId, until) {
+            _fail("a settlement past the current block was accepted");
+        } catch {
+            reverts++;
+        }
+    }
+
     function settleWithoutValidation(uint256 railSeed) public {
         (uint256 railId, bool ok) = _rail(railSeed);
         if (!ok) return;
