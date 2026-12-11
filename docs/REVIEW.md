@@ -46,7 +46,11 @@ invariants themselves:
   evaluated.
 * **F-2 (Informational)** — `createRail` stamps `settledUpTo = block.number`
   even when the payer's lockup lags, so a rail can be terminated with
-  `endEpoch < settledUpTo` and has no settleable segment.
+  `endEpoch < settledUpTo` and has no settleable segment. Reachability, checked
+  while writing `TerminationLag.t.sol`: while the payer is behind, both a rate
+  change (`LockupNotSettledRateChangeNotAllowed`) and a lockup-period change are
+  refused, so the shape is only reachable for a rail that carries neither — a
+  rail that owes nothing. That is why the rating stays informational.
 
 Both were reproduced against the pinned commit **and** against upstream `main`
 on 2026-12-11 (both still present), then disclosed by email to `security@fil.org`
