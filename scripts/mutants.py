@@ -115,7 +115,10 @@ MUTANTS = {
         "                Errors.OperatorRateAllowanceExceeded(approval.rateAllowance, approval.rateUsage + rateIncrease)",
         "                true, // mutant: the rate allowance is not an upper bound\n"
         "                Errors.OperatorRateAllowanceExceeded(approval.rateAllowance, approval.rateUsage + rateIncrease)",
-        "test/invariant/PaymentsInvariants.t.sol",
+        # The stateless property is the deterministic kill: it drives exactly the call the
+        # guard refuses. The invariant file can also notice, but only when the fuzzer happens
+        # to walk usage past the allowance -- it survived one CI run for that reason.
+        "test/invariant/PaymentsProperties.t.sol",
         "caught",
         "usage walks past the allowance the payer granted, with no downgrade involved",
     ),
