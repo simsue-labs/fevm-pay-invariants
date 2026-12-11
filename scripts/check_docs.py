@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -89,6 +90,38 @@ def counts_agree(root: pathlib.Path = ROOT) -> list[str]:
     return []
 
 
+COUNT_IN_INVARIANTS = re.compile(r"\((\d+) caught, (\d+) equivalent overall\)")
+
+
+def mutation_counts_agree(root: pathlib.Path = ROOT) -> list[str]:
+    """The mutation tally in INVARIANTS.md counts what the script will actually run.
+
+    The tally was typed by hand. Six mutants were added for INV-3, INV-4, INV-6, INV-10,
+    INV-12 and INV-14, and the sentence in INVARIANTS.md went on saying "7 caught, 1
+    equivalent" while the script applied fourteen mutations. A reviewer who counts the
+    rows in the script and finds the document disagreeing stops believing the rest, so the
+    script is treated as the authority and the sentence is checked against it.
+    """
+    doc = root / "INVARIANTS.md"
+    script = root / "scripts" / "mutants.py"
+    if not doc.exists() or not script.exists():
+        return []
+    stated = COUNT_IN_INVARIANTS.search(doc.read_text())
+    if not stated:
+        return ["mutation count: INVARIANTS.md does not state '(N caught, M equivalent overall)'"]
+    run = subprocess.run([sys.executable, str(script), "list"],
+                         capture_output=True, text=True)
+    if run.returncode != 0:
+        return [f"mutation count: `python3 scripts/mutants.py list` failed: {run.stderr.strip()}"]
+    rows = [line.split("\t") for line in run.stdout.splitlines() if line.strip()]
+    caught = sum(1 for row in rows if len(row) > 2 and row[2] == "caught")
+    equivalent = sum(1 for row in rows if len(row) > 2 and row[2] == "equivalent")
+    if (stated.group(1), stated.group(2)) != (str(caught), str(equivalent)):
+        return [f"mutation count: INVARIANTS.md says {stated.group(1)} caught / "
+                f"{stated.group(2)} equivalent, the script applies {caught} / {equivalent}"]
+    return []
+
+
 def selftest() -> int:
     """The guard must fail on a dead citation, or it is decoration."""
     import tempfile
@@ -101,17 +134,36 @@ def selftest() -> int:
             "`invariant_ok` exists.\n\n"
             "`invariant_missing` does not.\n")
         dead = check(root)
-        if len(dead) == 1 and "invariant_missing" in dead[0]:
-            print("selftest: the guard reports exactly the dead citation")
-            return 0
-        print("selftest FAILED:", dead)
-        return 1
+        if len(dead) != 1 or "invariant_missing" not in dead[0]:
+            print("selftest FAILED:", dead)
+            return 1
+        print("selftest: the guard reports exactly the dead citation")
+
+        # The mutation tally must fail when it disagrees with the script, or it is decoration.
+        (root / "scripts").mkdir()
+        (root / "scripts" / "mutants.py").write_text(
+            'MUTANTS = {"a": (1,), "b": (1,), "c": (1,)}\n'
+            'if __name__ == "__main__":\n'
+            '    print("a\\tt.sol\\tcaught\\twhy")\n'
+            '    print("b\\tt.sol\\tcaught\\twhy")\n'
+            '    print("c\\tt.sol\\tequivalent\\twhy")\n')
+        (root / "INVARIANTS.md").write_text("(1 caught, 1 equivalent overall)\n")
+        wrong = mutation_counts_agree(root)
+        if len(wrong) != 1 or "1 caught" not in wrong[0]:
+            print("selftest FAILED: a wrong tally was accepted:", wrong)
+            return 1
+        (root / "INVARIANTS.md").write_text("(2 caught, 1 equivalent overall)\n")
+        if mutation_counts_agree(root):
+            print("selftest FAILED: the right tally was rejected")
+            return 1
+        print("selftest: the mutation tally is checked against the script both ways")
+        return 0
 
 
 def main() -> int:
     if "--selftest" in sys.argv:
         return selftest()
-    dead = check() + counts_agree()
+    dead = check() + counts_agree() + mutation_counts_agree()
     docs = sorted(files(DOC_SUFFIX))
     if dead:
         print(f"{len(dead)} dead citation(s):")

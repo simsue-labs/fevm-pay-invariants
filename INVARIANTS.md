@@ -50,9 +50,11 @@ way usage can legitimately exceed allowance is a payer lowering the allowance af
 the handler records that downgrade and the invariant is asserted only before it.
 
 The interesting direction is the *decrease* branch, where usage is clamped at zero rather
-than subtracting the excess. A clamp silently forgets an offset, so the paired question —
-"does usage still describe the rails that exist?" — is tracked separately in the disclosure
-report rather than asserted here as a hard invariant.
+than subtracting the excess. A clamp silently forgets an offset, which is why the paired
+question — "does usage still describe the rails that exist?" — is asserted as its own
+invariant: **INV-10** (`invariant_operatorUsageMatchesLiveRails`) compares `rateUsage` with
+the sum of the live rails the operator holds. INV-4 alone would let a clamped counter drift
+upward forever without ever crossing the allowance.
 
 ## INV-5 — Settlement is monotone and bounded
 
@@ -197,16 +199,32 @@ contract's token balance is unchanged until somebody withdraws — so a reviewer
 a token transfer at settlement time is looking in the wrong place.
 
 Measured (2026-12-11, local): all five pass at 256 fuzz runs each. Two mutants were added
-for them — removing `onlyRailClient` and neutralising the end-epoch require — and the
-mutation check catches both (7 caught, 1 equivalent overall).
+for them — removing `onlyRailClient` and neutralising the end-epoch require.
+
+The mutation campaign now covers thirteen separate ways to break the contract, one per
+relation rather than one per test file: the fee deducted but not credited (INV-1), the
+epoch cursor stamped at zero (INV-5), the network fee not deducted from a split (INV-7),
+the replay guard removed (P-5/P-6/P-8), a settlement allowed into the future (INV-11), the
+escape hatch opened to any caller and allowed to pay past `endEpoch` (P-9, P-11), the
+payer's `lockupRate` keeping the rate of a terminated rail and inflated by a rate change
+(INV-3), the operator's `rateUsage` never coming back down and walking past its allowance
+(INV-10, INV-4), a second termination re-stamping `endEpoch` (INV-14) and a finalized rail
+keeping its rate (INV-6). One declared-equivalent mutant remains: removing the withdrawal's
+lockup check is caught anyway by the post-call lockup assertion.
+
+`scripts/check_docs.py` counts the rows in `scripts/mutants.py` and fails if the tally in
+this sentence disagrees with them (13 caught, 1 equivalent overall), so this number cannot
+go stale the way a typed one does.
 
 ## Deliberate non-invariants
 
 - **`lockupCurrent == Σ (lockupFixed + paymentRate × lockupPeriod)`** — false by design:
   `lockupCurrent` accrues with time through `settleAccountLockup` while the per-rail formula
   describes the target lockup; they differ between settlements.
-- **`rateUsage == Σ live rail rates`** — not asserted as a hard invariant because the
-  decrease branch clamps rather than subtracts; documented separately.
+- **`rateUsage == Σ live rail rates` — formerly here, now INV-10.** The decrease branch
+  clamps rather than subtracts, and that clamp is exactly why the relation is asserted:
+  INV-4 (usage ≤ allowance) cannot see a counter that drifts upward while staying under the
+  allowance, and INV-10 can.
 - **`endEpoch >= settledUpTo`** — false at termination when the payer's lockup lags, see
   INV-5 and `TerminationLag.t.sol`, which pins the derivation and the zero-length window it
   can produce.

@@ -83,6 +83,59 @@ MUTANTS = {
         "caught",
         "the hatch pays before the termination epoch instead of reverting",
     ),
+    # INV-3 must fail: termination stops subtracting the rail's rate from the payer, so the
+    # payer keeps a lockup rate for a rail that has ended.
+    "lockup-rate-kept-on-terminate": (
+        "payer.lockupRate -= rail.paymentRate;",
+        "// mutant: the payer's lockup rate keeps the rate of a rail that ended",
+        "test/invariant/PaymentsInvariants.t.sol",
+        "caught",
+        "lockupRate stays above the sum of the live rails' rates after a termination",
+    ),
+    # INV-3 must fail: a rate change adds the new rate without taking the old one out.
+    "rate-change-adds-without-subtracting": (
+        "payer.lockupRate = payer.lockupRate - oldRate + newRate;",
+        "payer.lockupRate = payer.lockupRate + newRate; // mutant",
+        "test/invariant/PaymentsInvariants.t.sol",
+        "caught",
+        "every rate change inflates the payer's lockup rate by the old rate",
+    ),
+    # INV-10 must fail: the operator's usage stops falling when a rail's rate falls or ends,
+    # so the operator is charged against the allowance twice.
+    "operator-usage-never-decreases": (
+        "approval.rateUsage = approval.rateUsage > rateDecrease ? approval.rateUsage - rateDecrease : 0;",
+        "// mutant: rateUsage never comes back down",
+        "test/invariant/PaymentsInvariants.t.sol",
+        "caught",
+        "operator rateUsage drifts above the sum of the live rails it holds",
+    ),
+    # INV-4 must fail: the allowance stops being an upper bound on usage.
+    "operator-rate-allowance-unenforced": (
+        "                approval.rateUsage + rateIncrease <= approval.rateAllowance,\n"
+        "                Errors.OperatorRateAllowanceExceeded(approval.rateAllowance, approval.rateUsage + rateIncrease)",
+        "                true, // mutant: the rate allowance is not an upper bound\n"
+        "                Errors.OperatorRateAllowanceExceeded(approval.rateAllowance, approval.rateUsage + rateIncrease)",
+        "test/invariant/PaymentsInvariants.t.sol",
+        "caught",
+        "usage walks past the allowance the payer granted, with no downgrade involved",
+    ),
+    # INV-14 must fail: termination stops refusing a second call, so endEpoch is re-stamped
+    # from a later (or earlier) settled lockup after the parties treated the rail as ending.
+    "terminate-runs-twice": (
+        "        validateRailNotTerminated(railId)\n        settleAccountLockupBeforeAndAfterForRail(railId, false, 0)",
+        "        settleAccountLockupBeforeAndAfterForRail(railId, false, 0) // mutant: a second terminate is allowed",
+        "test/invariant/PaymentsInvariants.t.sol",
+        "caught",
+        "a second terminate re-stamps endEpoch after the rail was already terminated",
+    ),
+    # INV-6 must fail: finalization keeps the rail's payment rate.
+    "finalize-keeps-rate": (
+        "        rail.paymentRate = 0;",
+        "        // mutant: finalization keeps the payment rate",
+        "test/invariant/PaymentsInvariants.t.sol",
+        "caught",
+        "a finalized rail still reports a live payment rate",
+    ),
     # Declared equivalent: the post-call lockup invariant rejects the same withdrawals.
     "withdraw-ignores-lockup": (
         "        require(amount <= available, Errors.InsufficientUnlockedFunds(available, amount));",
