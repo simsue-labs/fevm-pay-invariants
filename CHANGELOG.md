@@ -58,6 +58,7 @@ GitHub is the history.
 | `testFuzz_settlementAtTheBoundaryPaysTheFirstSegmentOnly` | `test/invariant/RateSegments.t.sol` | fuzz property | deposit, modifyRailPayment, railOf, rateChangeQueueSizeOf, settleRail |
 | `testFuzz_splittingASettlementAtTheBoundaryPaysTheSame` | `test/invariant/RateSegments.t.sol` | fuzz property | deposit, modifyRailPayment, railOf, settleRail |
 | `testFuzz_twoChangesArePricedEndToEnd` | `test/invariant/RateSegments.t.sol` | fuzz property | deposit, modifyRailPayment, railOf, rateChangeQueueSizeOf, settleRail |
+| `test_everyActionIsReached` | `test/invariant/Reachability.t.sol` | property | — |
 | `testFuzz_anEpochIsSettledOnce` | `test/invariant/SettlementTiming.t.sol` | fuzz property | accountOf, railOf, settleRail |
 | `testFuzz_lockupStaysBackedAcrossReplays` | `test/invariant/SettlementTiming.t.sol` | fuzz property | accountOf, settleRail |
 | `testFuzz_settlementNeverRewinds` | `test/invariant/SettlementTiming.t.sol` | fuzz property | accountOf, settleRail |
@@ -68,4 +69,4 @@ GitHub is the history.
 | `testFuzz_laggingTerminationKeepsBooksBalanced` | `test/invariant/TerminationLag.t.sol` | fuzz property | accountOf, railOf, settleTerminatedRailWithoutValidation, terminateRail |
 | `testFuzz_terminatedRailPaysInsideItsWindow` | `test/invariant/TerminationLag.t.sol` | fuzz property | accountOf, railOf, settleTerminatedRailWithoutValidation, terminateRail |
 
-55 entries: 14 invariants, 41 property tests.
+56 entries: 14 invariants, 42 property tests.
