@@ -1,7 +1,7 @@
 .PHONY: setup test deep properties campaign docs mutate clean fork echidna medusa
 
 setup:
-	./setup.sh
+	bash setup.sh   # the file arrives without its exec bit; bash does not need one
 
 test: setup
 	forge test
