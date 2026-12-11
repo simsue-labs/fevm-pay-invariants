@@ -58,6 +58,13 @@ with `contact@filoz.org` copied, with the reproduction attached and a request to
 keep the report private until coordinated. The reproduction is deliberately not
 in this public repository; it is available to the maintainers on request.
 
+**Acknowledgement: none yet.** The mailbox was checked again on 2026-12-11 at
+14:45 KST (`from:fil.org OR from:filoz.org`, no result), so both findings stay
+undisclosed and the table above keeps them as "done for two observations", not
+"acknowledged". A disclosure that nobody answered is a different state from one
+that was accepted, and the difference matters to a reviewer deciding whether this
+work can be trusted with a real report.
+
 ## What this does **not** claim
 
 * It is not a full audit; it is one independent view of the gaps the
