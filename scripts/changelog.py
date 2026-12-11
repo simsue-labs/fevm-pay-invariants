@@ -12,8 +12,10 @@ instead of a table maintained by hand:
 * "calls" are the contract entry points the test body invokes (`pay.settleRail(...)` →
   `settleRail`), so the row names the code path rather than a claim about it.
 
-Run from the repository root: `python3 scripts/changelog.py`. CI regenerates the file and
-fails on a diff, so the record cannot drift from the history.
+Run from the repository root: `python3 scripts/changelog.py`, *after* committing the tests it
+should describe (a property that exists only in the working tree exits 2 instead of writing a
+`?` row that CI would then regenerate differently). CI regenerates the file and fails on a
+diff, so the record cannot drift from the history.
 """
 
 from __future__ import annotations
@@ -115,6 +117,14 @@ def main() -> int:
     )
     OUT.write_text(text)
     print(f"wrote {OUT.relative_to(ROOT)} ({len(entries)} entries)")
+    unknown = [e[0] for e in entries if e[3] == "?"]
+    if unknown:
+        # The script reads history, so a test that only exists in the working tree has no
+        # commit yet. Writing "?" and moving on would leave a file CI regenerates differently
+        # after the commit — the exact failure this file exists to prevent. Say so and fail.
+        print(f"{len(unknown)} propert(ies) are not in any commit yet: {', '.join(unknown)}")
+        print("commit the tests first, then run this script again and commit CHANGELOG.md")
+        return 2
     return 0
 
 
