@@ -10,7 +10,7 @@ the artefact and the promise without reading the whole suite.
 | RFP asks for | Status | Where |
 | --- | --- | --- |
 | Invariant/property fuzzing with Foundry | **done** for FilecoinPayV1 | `test/invariant/PaymentsInvariants.t.sol`, `PaymentsProperties.t.sol` |
-| Coverage of Filecoin Pay v1 | **done**, pinned `04ded6a` | `setup.sh` |
+| Coverage of Filecoin Pay v1 | **done**, pinned `04ded6a` (upstream `main` head on 2026-12-11) | `setup.sh` |
 | FEVM-specific edge cases | **epoch semantics done**, other cases partial: `test/invariant/FevmEpochEdges.t.sol` pins the creation epoch, exact settlement over gaps up to 1e9 epochs, identical behaviour near the int64 ceiling, and a loud revert when epoch arithmetic would overflow; no precompile or actor-model case yet | `FevmEpochEdges.t.sol`, `PaymentsHandler.sol` |
 | Targets: Solstice and USDFC | **not yet** — the campaign is planned as milestone 2 | — |
 | Echidna / Medusa | **not yet** — Foundry invariant only | — |

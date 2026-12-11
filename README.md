@@ -8,7 +8,7 @@
 
 A standalone, reproducible fuzzing harness for the Filecoin Pay contracts, written to
 complement (not duplicate) the maintainers' unit tests. It targets **FilecoinPayV1**
-(`FilOzone/filecoin-pay`, pinned to commit [`04ded6a`](https://github.com/FilOzone/filecoin-pay/commit/04ded6af6c15c4b5d98545f393dc656004d4aede)),
+(`FilOzone/filecoin-pay`, pinned to commit [`04ded6a`](https://github.com/FilOzone/filecoin-pay/commit/04ded6af6c15c4b5d98545f393dc656004d4aede) — that commit was the head of upstream `main` on 2026-12-11, so the suite is testing the maintainers' current code rather than a tag),
 the payment-rail contract behind Filecoin Onchain Cloud, and is the first artefact of a
 complementary security-testing effort aimed at the FEVM deployments named in
 [Filecoin PGF RFP 1](https://www.filpgf.io/rnd/).
