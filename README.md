@@ -32,6 +32,12 @@ Scope, coverage and the disclosure log are mapped to the RFP in
 | INV-6 | A finalized rail carries no token, parties, rate, lockup or epoch | Zeroing is what prevents a settled rail from being re-entered. |
 | INV-7 | For every settlement, `gross == netPayee + operatorCommission + networkFee` | Value must be fully apportioned; rounding must not create or destroy tokens. |
 | INV-8 | Total supply is conserved across the tracked holders | Deposits are internal credits; no path may mint. |
+| INV-9 | The handler's own expected split equals what the contract did (differential) | An oracle written from the contract's claims, not its code. |
+| INV-10 | Operator `rateUsage` equals the rates of the live rails it holds | The allowance is enforced against this number. |
+| INV-11 | `settledUpTo <= block.number` for every rail | A settlement may not record an epoch that has not happened. |
+| INV-12 | A live rail's `paymentRate <= payer.lockupRate` | The per-rail inequality under INV-3's sum. |
+| INV-13 | The fee account holds exactly the fees the settlements charged | The fee part must arrive where it was credited. |
+| INV-14 | A terminated rail's `endEpoch` never moves afterwards | Termination is final, not a stage. |
 
 FEVM epoch properties (`test/invariant/FevmEpochEdges.t.sol`) pin the other direction — that the
 accounting does not assume EVM-sized block heights: `createRail` records the current epoch as
