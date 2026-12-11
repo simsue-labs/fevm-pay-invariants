@@ -33,10 +33,11 @@ command -v crytic-compile >/dev/null || pip install --quiet crytic-compile
 case "$ENGINE" in
   echidna)
     VERSION="2.4.0"
+    mkdir -p "$TOOLS/echidna"
     if [ ! -x "$TOOLS/echidna/echidna" ]; then
       curl -sL -o "$TOOLS/echidna.tar.gz" \
         "https://github.com/crytic/echidna/releases/download/v${VERSION}/echidna-${VERSION}-x86_64-linux.tar.gz"
-      tar xzf "$TOOLS/echidna.tar.gz" -C "$TOOLS"
+      tar xzf "$TOOLS/echidna.tar.gz" -C "$TOOLS/echidna"
       chmod +x "$TOOLS/echidna/echidna"
     fi
     PATH="$BIN:$TOOLS/echidna:$PATH" exec echidna test/echidna/EchidnaProperties.sol \
