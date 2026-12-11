@@ -21,7 +21,13 @@ import {FilecoinPayV1} from "../../src/FilecoinPayV1.sol";
 ///   INV-5  settlement is monotone (settledUpTo never decreases, never exceeds endEpoch),
 ///   INV-6  a finalized rail holds no terms and no rate,
 ///   INV-7  every settlement splits gross into payee + commission + network fee exactly,
-///   INV-8  no value leaves the system: total supply is conserved across holders.
+///   INV-8  no value leaves the system: total supply is conserved across holders,
+///   INV-9  the handler's own expected split matches what the contract did (differential),
+///   INV-10 the operator's rate usage equals the live rails it holds,
+///   INV-11 no rail is ever settled into the future,
+///   INV-12 a live rail's rate never exceeds its payer's lockup rate,
+///   INV-13 the fee account holds exactly the fees the settlements charged,
+///   INV-14 a terminated rail's end epoch never moves afterwards.
 contract PaymentsInvariantsTest is Test {
     PaymentsHarness internal pay;
     MockERC20 internal token;
@@ -224,5 +230,61 @@ contract PaymentsInvariantsTest is Test {
     /// Handler-observed violations (split, direction, credit mismatches)
     function invariant_noObservedViolation() public view {
         assertEq(handler.violation(), "", "handler observed a settlement invariant violation");
+    }
+
+    /// INV-11
+    /// A settlement may ask for any epoch; the contract must refuse to record one that has not
+    /// happened yet. Nothing else in the suite looks at the clock: INV-5 only checks the rail's
+    /// own ordering, so a settlement that ran ahead of `block.number` would still be monotone.
+    function invariant_neverSettlesTheFuture() public view {
+        uint256 last = handler.lastRailId();
+        for (uint256 id = 1; id <= last; id++) {
+            FilecoinPayV1.Rail memory r = pay.railOf(id);
+            assertLe(r.settledUpTo, block.number, "INV-11: a rail settled past the current block");
+        }
+    }
+
+    /// INV-12
+    /// The payer's lockup rate is the sum over its live rails (INV-3), which only holds if no
+    /// single rail can carry more than the sum — i.e. a live rail's rate never exceeds the
+    /// payer's rate. A rate change that updated the rail and not the payer would break this
+    /// before it broke INV-3, because INV-3 compares a sum to a sum.
+    function invariant_liveRailRateWithinPayerLockupRate() public view {
+        uint256 last = handler.lastRailId();
+        for (uint256 id = 1; id <= last; id++) {
+            FilecoinPayV1.Rail memory r = pay.railOf(id);
+            if (r.from == address(0) || r.endEpoch != 0) continue; // finalized or terminated
+            FilecoinPayV1.Account memory a = pay.accountOf(IERC20(address(token)), r.from);
+            assertLe(r.paymentRate, a.lockupRate, "INV-12: a live rail outruns its payer's lockup rate");
+        }
+    }
+
+    /// INV-13
+    /// Every settlement charges a network fee into `accounts[token][address(this)]`. That account
+    /// is not a normal holder — nobody deposits to it on purpose in this harness, and the fee
+    /// auction is not exercised — so its balance must equal the fees the settlements reported.
+    /// INV-7 checks each split adds up; this checks the fees actually arrived.
+    function invariant_feeAccountHoldsTheFees() public view {
+        uint256 last = handler.lastRailId();
+        uint256 expected;
+        for (uint256 id = 1; id <= last; id++) {
+            expected += handler.ghostOf(id).fee;
+        }
+        uint256 held = pay.accountOf(IERC20(address(token)), address(pay)).funds;
+        assertEq(held, expected, "INV-13: the fee account does not hold the fees charged");
+    }
+
+    /// INV-14
+    /// Termination stamps `endEpoch` once. A second call is refused and a later settlement must
+    /// not move it, or a rail could be re-opened after the parties believed it was ending.
+    function invariant_endEpochDoesNotMoveAfterTermination() public view {
+        uint256 last = handler.lastRailId();
+        for (uint256 id = 1; id <= last; id++) {
+            PaymentsHandler.Ghost memory g = handler.ghostOf(id);
+            if (g.endEpochAtTermination == 0) continue;
+            FilecoinPayV1.Rail memory r = pay.railOf(id);
+            if (r.from == address(0)) continue; // finalized: terms are zeroed
+            assertEq(r.endEpoch, g.endEpochAtTermination, "INV-14: endEpoch moved after termination");
+        }
     }
 }

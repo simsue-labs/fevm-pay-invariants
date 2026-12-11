@@ -14,7 +14,7 @@ ones `evidence/campaign.md` carries, which CI regenerates and diffs.
 
 | criterion | status | evidence / command |
 | --- | --- | --- |
-| at least **14 invariants** green in CI at a pinned upstream commit | **partial: 10** | `forge test --match-contract PaymentsInvariantsTest` → 10 predicates, all pass; the deep profile runs 300 × 150 = 45,000 calls with 0 reverts (`evidence/campaign.md`). The gap to 14 is the grant's work: the four missing ones are the milestone's own bullets, listed below. |
+| at least **14 invariants** green in CI at a pinned upstream commit | **met: 14** | `forge test --match-contract PaymentsInvariantsTest` → 14 predicates (INV-1 … INV-14 in `INVARIANTS.md`), all pass; the deep profile runs 300 × 150 = 45,000 calls with 0 reverts (`evidence/campaign.md`). INV-11 to INV-14 are the state-level forms of the milestone's own bullets: no settlement into the future, a live rail inside its payer's lockup rate, the fee account holding exactly the fees charged, and an end epoch that never moves after termination. |
 | at least **10 stateless properties** green in CI | **met: 15** | `forge test --match-contract PaymentsPropertiesTest` → 13 properties, 256 fuzz runs each: split and cap, operator allowance, one-time payment against the fixed lockup, future-epoch refusal, single terminate, terminated rails cannot raise their rate, the commission maximum, deposit/withdraw round trip, a withdrawal that never touches locked funds, and five validator modes: reduce-amount settles the reduced amount, reduce-duration stops earlier (or is refused when the reduction rounds to zero), a malicious validator cannot double the payment, and a custom-return validator is honoured when it asks for less but never paid more than the accrual. |
 | operator allowance accounting (downgrade, one-time payments, the decrease clamp) | **met: accounting + clamp** | `invariant_operatorUsageMatchesLiveRails` (INV-10) pins `rateUsage` to the sum of the live rails the operator holds; `invariant_operatorUsageWithinAllowance` (INV-4) checks usage against the allowance; `testFuzz_oneTimePaymentBoundedByFixedLockup` covers the one-time path; `testFuzz_aLoweredAllowanceCannotBeClimbedBackByTheOperator` drives the clamp directly — after the payer lowers the allowance below usage, the operator can come down to the new ceiling and no further, and `testFuzz_aRaisedAllowanceLiftsTheClamp` shows the clamp is the payer's ceiling, not a lockout. The stateful suite still cannot reach this shape (its handler re-approves the payer, which legitimately lifts the clamp), which is why it is a stateless property. |
 | rate-change queue segments | **met: 3 properties** | `RateSegments.t.sol`: a rail with two queued changes settles for exactly the area under the schedule the contract recorded (no epoch skipped, none counted twice); a settlement that stops at a boundary bills every epoch through it at the old rate and consumes the boundary; and two settlements meeting at the boundary pay the same total as one settlement across it. |
@@ -45,12 +45,12 @@ ones `evidence/campaign.md` carries, which CI regenerates and diffs.
 
 ## What this table changes about the work
 
-1. **The honest headline for a reviewer is "10 of 14 invariants; the property target is met (38 fuzz properties against a bar of 10, 17 of them stateless)".**
+1. **The honest headline for a reviewer is "14 of 14 invariants; the property target is met (38 fuzz properties against a bar of 10, 17 of them stateless)".**
    Writing it down costs nothing now and costs a lot later: a reviewer who counts
    and finds 9 after reading "14" discounts everything else in the repository.
-2. **Three of the four missing invariants are already modelled in the handler**
-   (allowance downgrade, rate-change segments, lagging-lockup termination); what
-   they lack is a predicate over the contract's state, not a new driver.
+2. **The four invariants that were missing are state predicates over models the handler
+   already had** (allowance downgrade, rate-change segments, lagging-lockup termination,
+   the fee account); adding them was a predicate, not a new driver.
 3. **The two findings are the strongest thing here and they are not in the
    repository by design.** A grant reviewer should weigh them as delivered work
    with a private destination, which is what `docs/REVIEW.md` says and this table
@@ -59,7 +59,7 @@ ones `evidence/campaign.md` carries, which CI regenerates and diffs.
 ## Reproduce
 
 ```bash
-bash setup.sh && forge test          # 29 tests: 10 invariants + 15 + 4 + 4 properties
+bash setup.sh && forge test          # 39 tests: 14 invariants + 38 fuzz properties
 python3 scripts/campaign.py --check  # evidence/campaign.md is what this checkout produces
 python3 scripts/check_docs.py        # every file and test cited in the docs exists
 ```

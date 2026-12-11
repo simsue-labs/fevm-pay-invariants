@@ -62,11 +62,13 @@ green run's numbers, not a claim:
 | default (every push) | 64 | 60 | 3,840 | 0 | 10 | all pass |
 | deep (`make deep`) | 300 | 150 | **45,000** | 0 | 10 | all pass |
 
-* **10 invariants** (INV-1 … INV-10 in [`INVARIANTS.md`](INVARIANTS.md)), including a
+* **14 invariants** (INV-1 … INV-14 in [`INVARIANTS.md`](INVARIANTS.md)), including a
   differential one (`invariant_noObservedViolation`) that compares the handler's own
-  expected split with what the contract did, and an accounting one
+  expected split with what the contract did, an accounting one
   (`invariant_operatorUsageMatchesLiveRails`) that pins the operator's `rateUsage` to the
-  rails it holds.
+  rails it holds, and the four the milestone's bullets name: no settlement into the future,
+  a live rail inside its payer's rate, the fee account holding the fees charged, and an end
+  epoch that never moves after termination.
 * **17 stateless properties** (`PaymentsPropertiesTest`, 256 fuzz runs each): the split and
   its cap, the operator's rate allowance — including the clamp a lowered allowance puts on an
   operator and the payer's ability to lift it again — one-time payments against the fixed

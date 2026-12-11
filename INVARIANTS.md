@@ -98,6 +98,44 @@ the difference, a termination that leaves the rate in `rateUsage`, or a rail cre
 one operator and modified under another. None of those change any balance, so only a
 relation between two records catches them.
 
+## INV-11 — No settlement into the future
+
+`rail.settledUpTo <= block.number` for every rail, at every point in a sequence.
+
+INV-5 only orders a rail against itself (`settledUpTo` never decreases), so a settlement that
+recorded an epoch which has not happened yet would still pass it. The contract checks the
+request (`CannotSettleFutureEpochs`) and re-checks the validator's answer
+(`ValidatorSettledBeyondSegmentEnd`); this invariant is the state-level version of both, and it
+also covers the escape hatch, where the target epoch comes from `endEpoch` rather than from the
+caller.
+
+## INV-12 — A live rail never outruns its payer's lockup rate
+
+For a rail that is neither finalized nor terminated, `paymentRate <= payer.lockupRate`.
+
+INV-3 compares a sum to a sum, so two rails whose rates drifted in opposite directions would
+still add up. This is the per-rail inequality underneath it: the payer's `lockupRate` includes
+every live rail's rate, so no single rail can be larger. It fails if `modifyRailPayment` adds
+the new rate to the payer's lockup rate instead of the difference.
+
+## INV-13 — The fee account holds exactly the fees charged
+
+`accounts[token][address(this)].funds` equals the sum of the fees every settlement reported.
+
+The contract credits the network fee to its own account and starts a fee auction with it; the
+auction is not exercised by this harness, and nobody deposits to that account on purpose, so the
+balance is a running total of the fees the settlements charged. INV-7 checks that each split
+adds up; INV-13 checks that the fee part actually arrived in the account it was credited to.
+
+## INV-14 — A terminated rail's end epoch never moves
+
+Once `terminateRail` stamps `endEpoch`, the value stays for the life of the rail.
+
+The handler already refuses a second termination inside the call and records the epoch it saw;
+this reads it back after arbitrary sequences, so a path that rewrites `endEpoch` later — a
+settlement, a lockup change on a terminated rail, a rate change before the end epoch — is
+caught even when nothing in the balance changes.
+
 ## INV-9 — The handler never observes a violation (differential)
 
 INV-1 to INV-8 read the contract's state from outside. INV-9 reads the *handler's* own

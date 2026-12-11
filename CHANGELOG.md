@@ -11,9 +11,13 @@ between a local checkout and the remote that CI reads.
 
 | property | file | added | calls |
 | --- | --- | --- | --- |
+| `invariant_endEpochDoesNotMoveAfterTermination` | `test/invariant/PaymentsInvariants.t.sol` | 2026-12-11 · Four state invariants that were only bullets: 10 → 14 (RFP 1) | railOf |
+| `invariant_feeAccountHoldsTheFees` | `test/invariant/PaymentsInvariants.t.sol` | 2026-12-11 · Four state invariants that were only bullets: 10 → 14 (RFP 1) | accountOf |
 | `invariant_finalizedRailIsEmpty` | `test/invariant/PaymentsInvariants.t.sol` | 2026-12-11 · FilecoinPayV1 invariant and property harness (pinned 04ded6a) | railOf |
+| `invariant_liveRailRateWithinPayerLockupRate` | `test/invariant/PaymentsInvariants.t.sol` | 2026-12-11 · Four state invariants that were only bullets: 10 → 14 (RFP 1) | accountOf, railOf |
 | `invariant_lockupRateMatchesLiveRails` | `test/invariant/PaymentsInvariants.t.sol` | 2026-12-11 · FilecoinPayV1 invariant and property harness (pinned 04ded6a) | accountOf |
 | `invariant_lockupWithinFunds` | `test/invariant/PaymentsInvariants.t.sol` | 2026-12-11 · FilecoinPayV1 invariant and property harness (pinned 04ded6a) | accountOf |
+| `invariant_neverSettlesTheFuture` | `test/invariant/PaymentsInvariants.t.sol` | 2026-12-11 · Four state invariants that were only bullets: 10 → 14 (RFP 1) | railOf |
 | `invariant_noObservedViolation` | `test/invariant/PaymentsInvariants.t.sol` | 2026-12-11 · FilecoinPayV1 invariant and property harness (pinned 04ded6a) | — |
 | `invariant_operatorUsageMatchesLiveRails` | `test/invariant/PaymentsInvariants.t.sol` | 2026-12-11 · INV-10: the operator s rateUsage against the rails it actually holds | approvalOf, railOf |
 | `invariant_operatorUsageWithinAllowance` | `test/invariant/PaymentsInvariants.t.sol` | 2026-12-11 · FilecoinPayV1 invariant and property harness (pinned 04ded6a) | approvalOf |
@@ -60,4 +64,4 @@ between a local checkout and the remote that CI reads.
 | `testFuzz_twoChangesArePricedEndToEnd` | `test/invariant/RateSegments.t.sol` | 2026-12-11 · Rate-change segments: the schedule is paid end to end, once per epoch (RFP 1) | deposit, modifyRailPayment, railOf, rateChangeQueueSizeOf, settleRail |
 | `testFuzz_withdrawNeverTouchesLocked` | `test/invariant/PaymentsProperties.t.sol` | 2026-12-11 · FilecoinPayV1 invariant and property harness (pinned 04ded6a) | accountOf, withdraw |
 
-48 entries: 10 invariants, 38 property tests.
+52 entries: 14 invariants, 38 property tests.

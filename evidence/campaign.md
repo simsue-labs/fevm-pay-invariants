@@ -5,14 +5,18 @@ diff. The upstream Filecoin Pay sources are pinned at `04ded6af6c15c4b5d98545f39
 
 | campaign | profile | runs | depth | calls | reverts | invariants | verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| PaymentsInvariantsTest | default (every push) | 64 | 60 | 3,840 | 0 | 10 | all pass |
-| PaymentsInvariantsTest | deep (`make deep`) | 300 | 150 | 45,000 | 0 | 10 | all pass |
+| PaymentsInvariantsTest | default (every push) | 64 | 60 | 3,840 | 0 | 14 | all pass |
+| PaymentsInvariantsTest | deep (`make deep`) | 300 | 150 | 45,000 | 0 | 14 | all pass |
 
 ## The invariants the deep campaign ran
 
+* `invariant_endEpochDoesNotMoveAfterTermination` — Success
+* `invariant_feeAccountHoldsTheFees` — Success
 * `invariant_finalizedRailIsEmpty` — Success
+* `invariant_liveRailRateWithinPayerLockupRate` — Success
 * `invariant_lockupRateMatchesLiveRails` — Success
 * `invariant_lockupWithinFunds` — Success
+* `invariant_neverSettlesTheFuture` — Success
 * `invariant_noObservedViolation` — Success
 * `invariant_operatorUsageMatchesLiveRails` — Success
 * `invariant_operatorUsageWithinAllowance` — Success
@@ -40,7 +44,7 @@ By contract:
 
 Every test in the suite:
 
-* `invariant_finalizedRailIsEmpty`
+* `invariant_endEpochDoesNotMoveAfterTermination`
 * `testFuzz_aCustomValidatorAskingForMoreIsClampedOrRefused(uint256,uint256`
 * `testFuzz_aCustomValidatorCannotPayMoreAndCanPayLess(uint256,uint256,uint256`
 * `testFuzz_aLiveRailCannotUseTheEscapeHatch(uint256`
