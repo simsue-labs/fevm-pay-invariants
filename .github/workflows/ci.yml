@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the changelog reads the whole history
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
@@ -18,6 +20,10 @@ jobs:
         run: bash setup.sh && forge test
       - name: documents cite what is in the tree
         run: python3 scripts/check_docs.py --selftest && python3 scripts/check_docs.py
+      - name: the changelog is generated from the history, not typed
+        run: |
+          python3 scripts/changelog.py
+          git diff --exit-code CHANGELOG.md
       - name: deep campaign (300 runs x 150 depth)
         run: FOUNDRY_PROFILE=deep forge test --match-contract PaymentsInvariantsTest
 
@@ -25,6 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the changelog reads the whole history
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable

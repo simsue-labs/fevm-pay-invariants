@@ -126,6 +126,8 @@ test/invariant/PaymentsInvariants.t.sol   INV-1 … INV-10
 test/invariant/PaymentsProperties.t.sol   stateless fuzz properties
 test/invariant/TerminationLag.t.sol       termination under a lagging payer lockup
 test/invariant/RateSegments.t.sol         rate-change segments priced end to end
+CHANGELOG.md                   every property with the commit that added it (generated)
+scripts/changelog.py           builds CHANGELOG.md from the history
 ```
 
 ## Scope and limits
